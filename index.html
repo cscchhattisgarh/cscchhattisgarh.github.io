@@ -25,7 +25,9 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col no-select" oncontextmenu="return false;">
 
-    <!-- STEP 1: WELCOME / ROLE SELECTION SCREEN -->
+    <!-- =====================================================================
+         STEP 1: WELCOME / ROLE SELECTION SCREEN
+         ===================================================================== -->
     <div id="role-selection-screen" class="min-h-screen flex flex-col bg-gradient-to-br from-indigo-50 via-white to-sky-100">
         
         <header class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200/80">
@@ -177,8 +179,10 @@
         </footer>
     </div>
 
-    <!-- STEP 2: AUTHENTICATION MODAL (PIN ONLY FOR VLE/DM/ADMIN; USER ID + PIN FOR VH) -->
-    <div id="auth-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <!-- =====================================================================
+         STEP 2: STRICT AUTHENTICATION MODAL (NOTHING LOADS UNTIL VERIFIED)
+         ===================================================================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white border border-indigo-100 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative">
             <button onclick="closeAuthModal()" title="Back" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors">
                 <i class="fas fa-times text-xs"></i>
@@ -189,7 +193,6 @@
             <h2 id="auth-modal-title" class="text-2xl font-bold text-slate-900 tracking-tight mb-1">Authorized Access</h2>
             <p id="auth-modal-subtitle" class="text-indigo-600 font-semibold text-xs uppercase tracking-wider mb-5">CSC Chhattisgarh Operations Hub</p>
 
-            <!-- User ID Field (Only shown for Vertical Head) -->
             <div id="vh-userid-wrapper" class="hidden text-left mb-4">
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Vertical Head User ID</label>
                 <div class="relative">
@@ -221,164 +224,287 @@
         </div>
     </div>
 
-    <!-- STATE ADMIN CONTROL MODAL -->
-    <div id="admin-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative my-8">
-            <button onclick="closeAdminModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors">
-                <i class="fas fa-times text-xs"></i>
-            </button>
-
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center text-lg">
-                    <i class="fas fa-sliders-h"></i>
-                </div>
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">State Admin — Control Center</h3>
-                    <p class="text-xs text-slate-500">Manage PINs, Vertical Heads & Modules directly in Google Sheet</p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap gap-2 border-b border-slate-200 mb-5">
-                <button onclick="switchAdminTab('pins')" id="tab-btn-pins" class="px-3.5 py-2 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition-colors">
-                    <i class="fas fa-key mr-1"></i> Common PINs
-                </button>
-                <button onclick="switchAdminTab('vhusers')" id="tab-btn-vhusers" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
-                    <i class="fas fa-user-tie mr-1"></i> Vertical Heads
-                </button>
-                <button onclick="switchAdminTab('modules')" id="tab-btn-modules" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
-                    <i class="fas fa-plus-circle mr-1"></i> Sheet Modules
-                </button>
-            </div>
-
-            <!-- TAB 1: COMMON PINS -->
-            <div id="admin-tab-pins" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">VLE Portal PIN</label>
-                        <input type="text" id="admin-vle-pin" maxlength="6" inputmode="numeric" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none">
+    <!-- =====================================================================
+         STEP 3: FULL-PAGE STATE ADMIN WORKSPACE (SAME STYLE AS VLE/DM/VH)
+         ===================================================================== -->
+    <div id="admin-page-view" class="hidden flex-grow flex flex-col">
+        <!-- Top Navigation Bar -->
+        <nav class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-slate-900 flex items-center justify-center text-white shadow-sm">
+                        <i class="fas fa-sliders-h text-sm"></i>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">DM Portal PIN</label>
-                        <input type="text" id="admin-dm-pin" maxlength="6" inputmode="numeric" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">State Admin PIN</label>
-                        <input type="text" id="admin-master-pin" maxlength="6" inputmode="numeric" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-slate-900 focus:bg-white focus:border-slate-700 focus:outline-none">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-900 tracking-tight text-base">CSC Chhattisgarh</span>
+                        <span class="hidden sm:inline-block text-slate-300">|</span>
+                        <span class="hidden sm:inline-block text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md">State Admin Control Console</span>
                     </div>
                 </div>
 
-                <div class="pt-2 border-t border-slate-100">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Sync API URL</label>
-                    <input type="url" id="admin-sync-url" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                </div>
-
-                <div id="admin-status-msg" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></div>
-
-                <div class="pt-2 flex items-center justify-end gap-3">
-                    <button onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Close</button>
-                    <button onclick="saveAdminSettings()" id="save-admin-btn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-colors flex items-center gap-2">
-                        <i class="fas fa-save"></i> <span>Save & Sync PINs</span>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="refreshCloudData(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+                        <i class="fas fa-sync-alt text-[11px]"></i> <span>Sync Sheet</span>
+                    </button>
+                    <button onclick="lockPortal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
+                        <i class="fas fa-lock text-[11px]"></i> <span>Exit & Lock</span>
                     </button>
                 </div>
             </div>
+        </nav>
 
-            <!-- TAB 2: VERTICAL HEAD USERS -->
-            <div id="admin-tab-vhusers" class="hidden space-y-4">
-                <div class="bg-teal-50/70 border border-teal-100 rounded-2xl p-4 space-y-3">
-                    <h4 class="text-xs font-bold text-teal-900 uppercase tracking-wider">Create Vertical Head Login</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">User ID (Unique)</label>
-                            <input type="text" id="new-vh-id" placeholder="e.g., vh_banking" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-teal-500 focus:outline-none">
+        <!-- Full-Width Admin Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-200 bg-white/10 px-3 py-1 rounded-full mb-2.5">
+                            <i class="fas fa-shield-alt"></i> <span>MASTER STATE ADMINISTRATION</span>
                         </div>
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Portal Configuration & Access Control</h1>
+                        <p class="text-slate-300 text-sm mt-1 max-w-2xl">
+                            Manage portal security PINs, assign verticals to Vertical Heads, and control module Live / Not Live visibility in real time.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3.5 shadow-sm">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">6-Digit PIN</label>
-                            <input type="text" id="new-vh-pin" maxlength="6" inputmode="numeric" placeholder="123456" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:border-teal-500 focus:outline-none">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-300 font-medium">Total Modules</p>
+                            <p id="admin-banner-mod-count" class="text-xl font-bold text-white">00</p>
                         </div>
+                        <div class="h-8 w-px bg-white/20"></div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Officer Name</label>
-                            <input type="text" id="new-vh-name" placeholder="e.g., Rahul Sharma" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-teal-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Assigned Vertical (or ALL)</label>
-                            <input type="text" id="new-vh-vertical" placeholder="e.g., Banking or Training or ALL" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-teal-500 focus:outline-none">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-300 font-medium">Vertical Heads</p>
+                            <p id="admin-banner-vh-count" class="text-xl font-bold text-teal-300">00</p>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-1">
-                        <span id="vh-add-status" class="text-xs font-medium text-emerald-700 hidden"></span>
-                        <button onclick="addNewVhUser()" id="add-vh-btn" class="ml-auto px-4 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-colors flex items-center gap-1.5">
-                            <i class="fas fa-user-plus"></i> <span>Save Vertical Head</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-xs font-bold text-slate-700">Active Vertical Heads (from VH_Users tab)</h4>
-                        <button onclick="refreshCloudData(true)" class="text-[11px] font-semibold text-indigo-600 hover:underline">
-                            <i class="fas fa-sync-alt mr-1"></i> Refresh
-                        </button>
-                    </div>
-                    <div id="vh-users-list" class="max-h-40 overflow-y-auto space-y-2 pr-1"></div>
                 </div>
             </div>
+        </div>
 
-            <!-- TAB 3: MODULES -->
-            <div id="admin-tab-modules" class="hidden space-y-4">
-                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 space-y-3">
-                    <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider">Add New Module to Google Sheet</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Admin Main Content -->
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+            
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 mb-6">
+                <button onclick="switchAdminTab('modules')" id="tab-btn-modules" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition-colors">
+                    <i class="fas fa-layer-group mr-1.5"></i> Manage Modules (Live / Not Live)
+                </button>
+                <button onclick="switchAdminTab('vhusers')" id="tab-btn-vhusers" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
+                    <i class="fas fa-user-tie mr-1.5"></i> Vertical Head Users & Assignment
+                </button>
+                <button onclick="switchAdminTab('pins')" id="tab-btn-pins" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
+                    <i class="fas fa-key mr-1.5"></i> Portal Security PINs
+                </button>
+            </div>
+
+            <!-- TAB 1: MANAGE MODULES -->
+            <div id="admin-tab-modules" class="space-y-6">
+                
+                <!-- Modules Table Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Target Panel</label>
-                            <select id="mod-role" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+                            <h2 class="text-base font-bold text-slate-900">All Portal Modules</h2>
+                            <p class="text-xs text-slate-500">Toggle status between <span class="text-emerald-600 font-semibold">Live</span> and <span class="text-rose-600 font-semibold">Not Live</span> directly in Google Sheet</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="admin-role-filter" onchange="renderAdminModulesTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:border-indigo-500">
+                                <option value="all">All Panels (VLE, DM, VH)</option>
+                                <option value="vle">VLE Services Only</option>
+                                <option value="dm">District Manager Only</option>
+                                <option value="vh">Vertical Head Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-4">Panel</th>
+                                    <th class="py-3 px-4">Vertical</th>
+                                    <th class="py-3 px-4">Module Title & URL</th>
+                                    <th class="py-3 px-4">Category</th>
+                                    <th class="py-3 px-4 text-center">Current Status</th>
+                                    <th class="py-3 px-4 text-right">Visibility Control</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-modules-tbody" class="divide-y divide-slate-100 text-xs">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Add New Module Form Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Add New Module to Portal</h3>
+                    <p class="text-xs text-slate-500 mb-4">New modules are saved to the 'Modules' tab in Google Sheet and become available immediately.</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Panel</label>
+                            <select id="mod-role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                                 <option value="vle">VLE Services</option>
                                 <option value="dm">District Manager</option>
                                 <option value="vh">Vertical Head</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Vertical Tag (for VH)</label>
-                            <input type="text" id="mod-vertical" value="ALL" placeholder="e.g., Training, Banking, ALL" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Vertical Tag (for VH)</label>
+                            <input type="text" id="mod-vertical" value="ALL" placeholder="e.g., Training, Banking, ALL" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Category Badge</label>
-                            <input type="text" id="mod-category" placeholder="e.g., State Admin" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Category Badge</label>
+                            <input type="text" id="mod-category" placeholder="e.g., Center Compliance" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                         </div>
-                        <div class="sm:col-span-3">
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Module Title</label>
-                            <input type="text" id="mod-title" placeholder="e.g., Training Attendance Admin Console" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Status</label>
+                            <select id="mod-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                                <option value="Live">Live</option>
+                                <option value="Not Live">Not Live</option>
+                            </select>
                         </div>
-                        <div class="sm:col-span-3">
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hosted URL</label>
-                            <input type="url" id="mod-url" placeholder="https://cscchhattisgarh.github.io/..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Module Title</label>
+                            <input type="text" id="mod-title" placeholder="e.g., Agristack Farmer Registry Tracker" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                         </div>
-                        <div class="sm:col-span-3">
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Description</label>
-                            <input type="text" id="mod-desc" placeholder="Brief summary..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Hosted URL</label>
+                            <input type="url" id="mod-url" placeholder="https://cscchhattisgarh.github.io/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+                            <input type="text" id="mod-desc" placeholder="Short summary of this application..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-1">
+                    <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
                         <span id="mod-add-status" class="text-xs font-medium text-emerald-700 hidden"></span>
-                        <button onclick="addNewDynamicModule()" id="add-mod-btn" class="ml-auto px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors flex items-center gap-1.5">
-                            <i class="fas fa-plus"></i> <span>Publish to Sheet</span>
+                        <button onclick="addNewDynamicModule()" id="add-mod-btn" class="ml-auto px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors flex items-center gap-2">
+                            <i class="fas fa-plus"></i> <span>Publish Module to Sheet</span>
                         </button>
                     </div>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-xs font-bold text-slate-700">All Active Sheet Modules</h4>
-                        <button onclick="refreshCloudData(true)" class="text-[11px] font-semibold text-indigo-600 hover:underline">
-                            <i class="fas fa-sync-alt mr-1"></i> Refresh
-                        </button>
-                    </div>
-                    <div id="custom-modules-list" class="max-h-40 overflow-y-auto space-y-2 pr-1"></div>
                 </div>
             </div>
-        </div>
+
+            <!-- TAB 2: VERTICAL HEAD USERS TABLE WITH VERTICAL ASSIGNMENT DROPDOWN -->
+            <div id="admin-tab-vhusers" class="hidden space-y-6">
+                
+                <!-- Existing Vertical Head Users Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Vertical Head Directory & Assignment</h2>
+                            <p class="text-xs text-slate-500">Use the dropdown next to any Vertical Head to reassign their vertical instantly in Google Sheet</p>
+                        </div>
+                        <span id="vh-reassign-toast" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                            <i class="fas fa-check-circle mr-1"></i> Vertical Updated!
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-4">User ID</th>
+                                    <th class="py-3 px-4">Officer Name</th>
+                                    <th class="py-3 px-4">Login PIN</th>
+                                    <th class="py-3 px-4">Current Vertical</th>
+                                    <th class="py-3 px-4 text-right">Assign Vertical (Dropdown)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vh-users-tbody" class="divide-y divide-slate-100 text-xs">
+                                <!-- Dynamic rows with dropdown -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Create New Vertical Head User Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Create New Vertical Head Login</h3>
+                    <p class="text-xs text-slate-500 mb-4">Add a new officer with a unique User ID, 6-digit PIN, and assigned vertical.</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">User ID (Unique)</label>
+                            <input type="text" id="new-vh-id" placeholder="e.g., vh_banking" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">6-Digit PIN</label>
+                            <input type="text" id="new-vh-pin" maxlength="6" inputmode="numeric" placeholder="123456" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Officer Name</label>
+                            <input type="text" id="new-vh-name" placeholder="e.g., Rahul Sharma" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Assign Vertical</label>
+                            <select id="new-vh-vertical" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none">
+                                <!-- Populated dynamically from available verticals -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+                        <span id="vh-add-status" class="text-xs font-medium text-emerald-700 hidden"></span>
+                        <button onclick="addNewVhUser()" id="add-vh-btn" class="ml-auto px-5 py-2.5 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-colors flex items-center gap-2">
+                            <i class="fas fa-user-plus"></i> <span>Save Vertical Head</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: COMMON PORTAL PINS -->
+            <div id="admin-tab-pins" class="hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 max-w-2xl">
+                    <h3 class="text-base font-bold text-slate-900 mb-1">Common Role Access PINs</h3>
+                    <p class="text-xs text-slate-500 mb-5">Update the 6-digit access PINs for VLE, District Manager, and State Admin.</p>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">VLE Portal PIN</label>
+                                <input type="text" id="admin-vle-pin" maxlength="6" inputmode="numeric" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">DM Portal PIN</label>
+                                <input type="text" id="admin-dm-pin" maxlength="6" inputmode="numeric" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">State Admin PIN</label>
+                                <input type="text" id="admin-master-pin" maxlength="6" inputmode="numeric" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-slate-900 focus:bg-white focus:border-slate-700 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Sync API URL</label>
+                            <input type="url" id="admin-sync-url" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div id="admin-status-msg" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></div>
+
+                        <div class="pt-2 flex items-center justify-end">
+                            <button onclick="saveAdminSettings()" id="save-admin-btn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-colors flex items-center gap-2">
+                                <i class="fas fa-save"></i> <span>Save & Sync PINs</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="bg-white border-t border-slate-200/80 py-4">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>&copy; 2026 CSC e-Governance Services India Ltd. — State Team Chhattisgarh</p>
+                <p class="text-slate-400">State Admin Master Console</p>
+            </div>
+        </footer>
     </div>
 
-    <!-- STEP 3: UNIFIED WORKSPACE DASHBOARD -->
+    <!-- =====================================================================
+         STEP 4: UNIFIED WORKSPACE DASHBOARD (VLE, DM, VH)
+         ===================================================================== -->
     <div id="dashboard-view" class="hidden flex-grow flex flex-col">
         <nav class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -420,7 +546,7 @@
                     </div>
                     <div class="flex items-center gap-4 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-3.5 shadow-sm">
                         <div>
-                            <p class="text-[11px] uppercase tracking-wider text-blue-100 font-medium">Available Modules</p>
+                            <p class="text-[11px] uppercase tracking-wider text-blue-100 font-medium">Live Modules</p>
                             <p id="banner-count" class="text-xl font-bold text-white">00 <span class="text-xs font-medium text-emerald-200 ml-1">Active</span></p>
                         </div>
                         <div class="h-8 w-px bg-white/25"></div>
@@ -437,7 +563,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Operational Applications</h2>
-                    <p class="text-xs text-slate-500">Select a service module below to launch inside the secure masked viewer</p>
+                    <p class="text-xs text-slate-500">Select a live service module below to launch inside the secure masked viewer</p>
                 </div>
                 <div class="relative w-full sm:w-64">
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -457,7 +583,9 @@
         </footer>
     </div>
 
-    <!-- STEP 4: FULL-SCREEN URL-MASKED APPLICATION VIEWER -->
+    <!-- =====================================================================
+         STEP 5: FULL-SCREEN URL-MASKED APPLICATION VIEWER
+         ===================================================================== -->
     <div id="app-viewer" class="hidden fixed inset-0 bg-white z-50 flex flex-col">
         <div class="bg-white text-slate-800 px-4 py-2.5 flex items-center justify-between border-b border-slate-200 shadow-xs">
             <div class="flex items-center gap-3">
@@ -491,11 +619,28 @@
         const DEFAULT_PINS = { vle: "000000", dm: "000000", admin: "000000" };
         const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbyKx-O0my9hntNSyZyVro-raRuQSCBu-Tf8PzwdkrKeJTwpGZdOki6w_V5X5S093Ls/exec";
 
+        // Standard Verticals list + any custom vertical found in Google Sheet
+        const BASE_VERTICALS = [
+            "ALL",
+            "Training",
+            "Banking",
+            "DigiPay",
+            "AgriStack",
+            "G2C",
+            "Education",
+            "Health",
+            "Aadhaar",
+            "Insurance",
+            "BharatNet",
+            "Branding"
+        ];
+
         let activePins = { ...DEFAULT_PINS };
         let syncApiUrl = DEFAULT_SYNC_URL || localStorage.getItem('csc_sync_url') || "";
         let sheetModules = [];
         let vhUsers = [];
         let activeVhUser = null;
+        let isAuthenticated = false; // Strict session guard so background never unlocks without PIN
 
         try {
             const savedPins = localStorage.getItem('csc_portal_pins');
@@ -538,8 +683,38 @@
             }
         };
 
+        function getAllAvailableVerticals() {
+            const set = new Set(BASE_VERTICALS);
+            sheetModules.forEach(m => {
+                if (m.vertical) {
+                    String(m.vertical).split(',').forEach(v => {
+                        const clean = v.trim();
+                        if (clean) set.add(clean);
+                    });
+                }
+            });
+            vhUsers.forEach(u => {
+                if (u.vertical) {
+                    String(u.vertical).split(',').forEach(v => {
+                        const clean = v.trim();
+                        if (clean) set.add(clean);
+                    });
+                }
+            });
+            return Array.from(set);
+        }
+
+        function isModuleLive(mod) {
+            const st = String(mod.status || 'Live').trim().toLowerCase();
+            return st === 'live';
+        }
+
         function getFilteredModules(role) {
-            const roleMods = sheetModules.filter(m => m.role && m.role.toLowerCase() === role.toLowerCase());
+            const roleMods = sheetModules.filter(m =>
+                m.role &&
+                m.role.toLowerCase() === role.toLowerCase() &&
+                isModuleLive(m)
+            );
             if (role !== 'vh' || !activeVhUser) return roleMods;
 
             const userVerticals = String(activeVhUser.vertical || 'ALL')
@@ -560,15 +735,16 @@
 
         function updateHomeModuleCounts() {
             ['vle', 'dm'].forEach(role => {
-                const count = sheetModules.filter(m => m.role && m.role.toLowerCase() === role).length;
+                const count = sheetModules.filter(m => m.role && m.role.toLowerCase() === role && isModuleLive(m)).length;
                 const el = document.getElementById(`home-count-${role}`);
-                if (el) el.innerText = `${String(count).padStart(2, '0')} Module${count !== 1 ? 's' : ''}`;
+                if (el) el.innerText = `${String(count).padStart(2, '0')} Live Module${count !== 1 ? 's' : ''}`;
             });
-            const vhTotal = sheetModules.filter(m => m.role && m.role.toLowerCase() === 'vh').length;
+            const vhLive = sheetModules.filter(m => m.role && m.role.toLowerCase() === 'vh' && isModuleLive(m)).length;
             const vhEl = document.getElementById('home-count-vh');
-            if (vhEl) vhEl.innerText = vhTotal ? `${String(vhTotal).padStart(2, '0')} Total • ID Filtered` : 'ID Filtered';
+            if (vhEl) vhEl.innerText = vhLive ? `${String(vhLive).padStart(2, '0')} Live • ID Filtered` : 'ID Filtered';
         }
 
+        // Sync data silently in background; ONLY render workspaces if isAuthenticated === true
         async function refreshCloudData(showAlert = false) {
             const badge = document.getElementById('cloud-sync-badge');
             try {
@@ -596,11 +772,16 @@
                 badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sheet Synced';
 
                 updateHomeModuleCounts();
-                if (selectedRole && ROLE_META[selectedRole]) renderDashboard(selectedRole);
-                if (!document.getElementById('admin-modal').classList.contains('hidden')) {
-                    renderCustomModulesList();
-                    renderVhUsersList();
+
+                // STRICT GUARD: Never switch screens unless user has actually authenticated!
+                if (isAuthenticated && selectedRole) {
+                    if (selectedRole === 'admin') {
+                        renderAdminFullPage();
+                    } else if (ROLE_META[selectedRole]) {
+                        renderDashboard(selectedRole);
+                    }
                 }
+
                 if (showAlert) alert('Synced latest PINs, Vertical Heads & Modules from Google Sheet!');
             } catch (err) {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full";
@@ -621,10 +802,15 @@
             const paramRole = urlParams.get('role');
             const activeSessionRole = sessionStorage.getItem('csc_active_role');
 
-            if (activeSessionRole && ROLE_META[activeSessionRole]) {
+            if (activeSessionRole === 'admin') {
+                isAuthenticated = true;
+                selectedRole = 'admin';
+                renderAdminFullPage();
+            } else if (activeSessionRole && ROLE_META[activeSessionRole]) {
                 if (activeSessionRole === 'vh' && !activeVhUser) {
                     openAuthModal('vh');
                 } else {
+                    isAuthenticated = true;
                     selectedRole = activeSessionRole;
                     renderDashboard(selectedRole);
                 }
@@ -634,10 +820,16 @@
         });
 
         function openAuthModal(role) {
+            isAuthenticated = false;
             selectedRole = role;
             authError.classList.add('hidden');
             pinInputs.forEach(input => input.value = '');
             document.getElementById('vh-userid-input').value = '';
+
+            // Ensure all workspaces remain hidden while modal is open
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('admin-page-view').classList.add('hidden');
+            document.getElementById('role-selection-screen').classList.remove('hidden');
 
             const isVh = role === 'vh';
             document.getElementById('vh-userid-wrapper').classList.toggle('hidden', !isVh);
@@ -663,9 +855,13 @@
         }
 
         function closeAuthModal() {
+            isAuthenticated = false;
+            selectedRole = null;
             document.getElementById('auth-modal').classList.add('hidden');
             pinInputs.forEach(input => input.value = '');
-            selectedRole = null;
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('admin-page-view').classList.add('hidden');
+            document.getElementById('role-selection-screen').classList.remove('hidden');
         }
 
         document.getElementById('vh-userid-input').addEventListener('keydown', (e) => {
@@ -715,6 +911,7 @@
                 }
 
                 if (matchedUser) {
+                    isAuthenticated = true;
                     activeVhUser = matchedUser;
                     sessionStorage.setItem('csc_active_vh', JSON.stringify(matchedUser));
                     sessionStorage.setItem('csc_active_role', 'vh');
@@ -726,15 +923,19 @@
                 return;
             }
 
-            // Common PIN verification for VLE, DM, Admin
             if (enteredPin !== activePins[selectedRole] && syncApiUrl) {
                 await refreshCloudData();
             }
 
             if (enteredPin === activePins[selectedRole]) {
+                isAuthenticated = true;
                 document.getElementById('auth-modal').classList.add('hidden');
-                if (selectedRole === 'admin') openAdminModal();
-                else {
+                if (selectedRole === 'admin') {
+                    activeVhUser = null;
+                    sessionStorage.removeItem('csc_active_vh');
+                    sessionStorage.setItem('csc_active_role', 'admin');
+                    renderAdminFullPage();
+                } else {
                     activeVhUser = null;
                     sessionStorage.removeItem('csc_active_vh');
                     sessionStorage.setItem('csc_active_role', selectedRole);
@@ -746,6 +947,7 @@
         }
 
         function showAuthError(msg) {
+            isAuthenticated = false;
             authError.innerHTML = `<i class="fas fa-exclamation-circle mr-1"></i> ${msg}`;
             authError.classList.remove('hidden');
             pinContainer.classList.add('shake');
@@ -761,31 +963,297 @@
             }, 450);
         }
 
-        function switchAdminTab(tab) {
-            ['pins', 'vhusers', 'modules'].forEach(t => {
-                const isActive = t === tab;
-                document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', !isActive);
-                document.getElementById(`tab-btn-${t}`).className = isActive
-                    ? "px-3.5 py-2 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition-colors"
-                    : "px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors";
-            });
-            if (tab === 'vhusers') renderVhUsersList();
-            if (tab === 'modules') renderCustomModulesList();
-        }
+        // =====================================================================
+        // FULL-PAGE STATE ADMIN LOGIC
+        // =====================================================================
+        function renderAdminFullPage() {
+            document.getElementById('role-selection-screen').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('admin-page-view').classList.remove('hidden');
 
-        function openAdminModal() {
+            document.getElementById('admin-banner-mod-count').innerText = String(sheetModules.length).padStart(2, '0');
+            document.getElementById('admin-banner-vh-count').innerText = String(vhUsers.length).padStart(2, '0');
+
             document.getElementById('admin-vle-pin').value = activePins.vle;
             document.getElementById('admin-dm-pin').value = activePins.dm;
             document.getElementById('admin-master-pin').value = activePins.admin;
             document.getElementById('admin-sync-url').value = syncApiUrl;
-            document.getElementById('admin-status-msg').classList.add('hidden');
-            switchAdminTab('pins');
-            document.getElementById('admin-modal').classList.remove('hidden');
+
+            populateNewVhVerticalDropdown();
+            renderAdminModulesTable();
+            renderVhUsersTable();
         }
 
-        function closeAdminModal() {
-            document.getElementById('admin-modal').classList.add('hidden');
-            selectedRole = null;
+        function switchAdminTab(tab) {
+            ['modules', 'vhusers', 'pins'].forEach(t => {
+                const isActive = t === tab;
+                document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', !isActive);
+                document.getElementById(`tab-btn-${t}`).className = isActive
+                    ? "px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition-colors"
+                    : "px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors";
+            });
+            if (tab === 'vhusers') {
+                populateNewVhVerticalDropdown();
+                renderVhUsersTable();
+            }
+            if (tab === 'modules') renderAdminModulesTable();
+        }
+
+        function populateNewVhVerticalDropdown() {
+            const select = document.getElementById('new-vh-vertical');
+            if (!select) return;
+            const verticals = getAllAvailableVerticals();
+            select.innerHTML = verticals.map(v => `<option value="${v}">${v}</option>`).join('');
+        }
+
+        // Render Vertical Head Users Table with Vertical Assignment Dropdown
+        function renderVhUsersTable() {
+            const tbody = document.getElementById('vh-users-tbody');
+            document.getElementById('admin-banner-vh-count').innerText = String(vhUsers.length).padStart(2, '0');
+
+            if (!vhUsers.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 italic">No Vertical Head accounts found in 'VH_Users' tab yet.</td></tr>`;
+                return;
+            }
+
+            const verticals = getAllAvailableVerticals();
+
+            tbody.innerHTML = vhUsers.map((u, idx) => {
+                const currentVert = String(u.vertical || 'ALL').trim();
+                const optionsHtml = verticals.map(v => {
+                    const selected = v.toLowerCase() === currentVert.toLowerCase() ? 'selected' : '';
+                    return `<option value="${v}" ${selected}>${v}</option>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3 px-4">
+                            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">${u.user_id}</span>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${u.name}</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">${u.pin}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                ${currentVert}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <select onchange="updateVhUserVertical(${idx}, this.value)"
+                                    class="px-3 py-1.5 bg-white border border-slate-300 hover:border-teal-500 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                ${optionsHtml}
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function updateVhUserVertical(index, newVertical) {
+            const user = vhUsers[index];
+            if (!user) return;
+
+            user.vertical = newVertical;
+            localStorage.setItem('csc_vh_users', JSON.stringify(vhUsers));
+            renderVhUsersTable();
+
+            const toast = document.getElementById('vh-reassign-toast');
+            toast.innerHTML = `<i class="fas fa-circle-notch fa-spin mr-1"></i> Updating ${user.name} to ${newVertical}...`;
+            toast.classList.remove('hidden');
+
+            if (syncApiUrl) {
+                try {
+                    await fetch(syncApiUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain' },
+                        body: JSON.stringify({
+                            action: 'updateVhVertical',
+                            user_id: user.user_id,
+                            vertical: newVertical
+                        })
+                    });
+                    toast.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Assigned "${newVertical}" to ${user.name}!`;
+                } catch (e) {
+                    toast.innerHTML = `<i class="fas fa-info-circle mr-1"></i> Updated locally.`;
+                }
+            }
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        async function addNewVhUser() {
+            const user_id = document.getElementById('new-vh-id').value.trim().toLowerCase();
+            const pin = document.getElementById('new-vh-pin').value.replace(/[^0-9]/g, '');
+            const name = document.getElementById('new-vh-name').value.trim();
+            const vertical = document.getElementById('new-vh-vertical').value || 'ALL';
+            const statusEl = document.getElementById('vh-add-status');
+            const btn = document.getElementById('add-vh-btn');
+
+            if (!user_id || pin.length !== 6 || !name) {
+                statusEl.className = "text-xs font-medium text-rose-600";
+                statusEl.innerText = "User ID, Officer Name & 6-digit PIN are required.";
+                statusEl.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = { user_id, pin, name, vertical };
+            vhUsers = vhUsers.filter(u => u.user_id !== user_id);
+            vhUsers.push(newUser);
+            localStorage.setItem('csc_vh_users', JSON.stringify(vhUsers));
+            renderVhUsersTable();
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Saving...</span>';
+            try {
+                await fetch(syncApiUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({ action: 'addVhUser', user: newUser })
+                });
+                statusEl.className = "text-xs font-medium text-emerald-700";
+                statusEl.innerText = "Vertical Head saved to Google Sheet!";
+            } catch (e) {
+                statusEl.className = "text-xs font-medium text-amber-700";
+                statusEl.innerText = "Saved locally.";
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user-plus"></i> <span>Save Vertical Head</span>';
+            statusEl.classList.remove('hidden');
+            document.getElementById('new-vh-id').value = '';
+            document.getElementById('new-vh-pin').value = '';
+            document.getElementById('new-vh-name').value = '';
+        }
+
+        function renderAdminModulesTable() {
+            const tbody = document.getElementById('admin-modules-tbody');
+            const filterRole = document.getElementById('admin-role-filter').value;
+            document.getElementById('admin-banner-mod-count').innerText = String(sheetModules.length).padStart(2, '0');
+            
+            const filtered = sheetModules
+                .map((m, idx) => ({ ...m, _idx: idx }))
+                .filter(m => filterRole === 'all' || (m.role && m.role.toLowerCase() === filterRole));
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 italic">No modules found in Google Sheet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => {
+                const live = isModuleLive(m);
+                const statusBadge = live
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Not Live</span>`;
+
+                const toggleBtn = live
+                    ? `<button onclick="toggleModuleStatus(${m._idx})" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">Set Not Live</button>`
+                    : `<button onclick="toggleModuleStatus(${m._idx})" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs transition-colors">Make Live</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3 px-4">
+                            <span class="uppercase font-bold text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${m.role}</span>
+                        </td>
+                        <td class="py-3 px-4 text-xs font-semibold text-teal-700">${m.vertical || 'ALL'}</td>
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-800">${m.title}</p>
+                            <p class="text-[11px] text-slate-400 truncate max-w-xs">${m.url}</p>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${m.category || '-'}</td>
+                        <td class="py-3 px-4 text-center">${statusBadge}</td>
+                        <td class="py-3 px-4 text-right">${toggleBtn}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function toggleModuleStatus(index) {
+            const mod = sheetModules[index];
+            if (!mod) return;
+
+            const currentLive = isModuleLive(mod);
+            const newStatus = currentLive ? 'Not Live' : 'Live';
+            mod.status = newStatus;
+
+            localStorage.setItem('csc_sheet_modules', JSON.stringify(sheetModules));
+            updateHomeModuleCounts();
+            renderAdminModulesTable();
+
+            if (syncApiUrl) {
+                try {
+                    await fetch(syncApiUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain' },
+                        body: JSON.stringify({
+                            action: 'toggleModuleStatus',
+                            rowIndex: mod.rowIndex || (index + 2),
+                            title: mod.title,
+                            role: mod.role,
+                            status: newStatus
+                        })
+                    });
+                } catch (e) {
+                    console.warn('Status sync error:', e);
+                }
+            }
+        }
+
+        async function addNewDynamicModule() {
+            const role = document.getElementById('mod-role').value;
+            const vertical = document.getElementById('mod-vertical').value.trim() || 'ALL';
+            const category = document.getElementById('mod-category').value.trim() || 'State Initiative';
+            const status = document.getElementById('mod-status').value;
+            const title = document.getElementById('mod-title').value.trim();
+            const url = document.getElementById('mod-url').value.trim();
+            const desc = document.getElementById('mod-desc').value.trim() || 'Operational service delivery and monitoring module.';
+            const statusEl = document.getElementById('mod-add-status');
+            const btn = document.getElementById('add-mod-btn');
+
+            if (!title || !url) {
+                statusEl.className = "text-xs font-medium text-rose-600";
+                statusEl.innerText = "Title and URL are required.";
+                statusEl.classList.remove('hidden');
+                return;
+            }
+
+            const newMod = {
+                role,
+                vertical,
+                title,
+                url,
+                category,
+                desc,
+                status,
+                rowIndex: sheetModules.length + 2
+            };
+
+            sheetModules.push(newMod);
+            localStorage.setItem('csc_sheet_modules', JSON.stringify(sheetModules));
+            updateHomeModuleCounts();
+            renderAdminModulesTable();
+            populateNewVhVerticalDropdown();
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Publishing...</span>';
+            try {
+                await fetch(syncApiUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({ action: 'addModule', module: newMod })
+                });
+                statusEl.className = "text-xs font-medium text-emerald-700";
+                statusEl.innerText = "Module added to Google Sheet!";
+            } catch (e) {
+                statusEl.className = "text-xs font-medium text-amber-700";
+                statusEl.innerText = "Saved locally.";
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-plus"></i> <span>Publish Module to Sheet</span>';
+            statusEl.classList.remove('hidden');
+            document.getElementById('mod-title').value = '';
+            document.getElementById('mod-url').value = '';
+            document.getElementById('mod-desc').value = '';
         }
 
         async function saveAdminSettings() {
@@ -828,132 +1296,9 @@
             statusEl.classList.remove('hidden');
         }
 
-        async function addNewVhUser() {
-            const user_id = document.getElementById('new-vh-id').value.trim().toLowerCase();
-            const pin = document.getElementById('new-vh-pin').value.replace(/[^0-9]/g, '');
-            const name = document.getElementById('new-vh-name').value.trim();
-            const vertical = document.getElementById('new-vh-vertical').value.trim() || 'ALL';
-            const statusEl = document.getElementById('vh-add-status');
-            const btn = document.getElementById('add-vh-btn');
-
-            if (!user_id || pin.length !== 6 || !name) {
-                statusEl.className = "text-xs font-medium text-rose-600";
-                statusEl.innerText = "User ID, Name & 6-digit PIN are required.";
-                statusEl.classList.remove('hidden');
-                return;
-            }
-
-            const newUser = { user_id, pin, name, vertical };
-            vhUsers = vhUsers.filter(u => u.user_id !== user_id);
-            vhUsers.push(newUser);
-            localStorage.setItem('csc_vh_users', JSON.stringify(vhUsers));
-            renderVhUsersList();
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Saving...</span>';
-            try {
-                await fetch(syncApiUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify({ action: 'addVhUser', user: newUser })
-                });
-                statusEl.className = "text-xs font-medium text-emerald-700";
-                statusEl.innerText = "Vertical Head saved to Google Sheet!";
-            } catch (e) {
-                statusEl.className = "text-xs font-medium text-amber-700";
-                statusEl.innerText = "Saved locally.";
-            }
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-user-plus"></i> <span>Save Vertical Head</span>';
-            statusEl.classList.remove('hidden');
-            document.getElementById('new-vh-id').value = '';
-            document.getElementById('new-vh-pin').value = '';
-            document.getElementById('new-vh-name').value = '';
-            document.getElementById('new-vh-vertical').value = '';
-        }
-
-        function renderVhUsersList() {
-            const container = document.getElementById('vh-users-list');
-            if (!vhUsers.length) {
-                container.innerHTML = '<p class="text-xs text-slate-400 italic py-2">No Vertical Head users found in VH_Users tab yet.</p>';
-                return;
-            }
-            container.innerHTML = vhUsers.map(u => `
-                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-                    <div class="truncate pr-2">
-                        <span class="font-mono font-bold text-[11px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 mr-1.5">${u.user_id}</span>
-                        <span class="font-semibold text-slate-800">${u.name}</span>
-                    </div>
-                    <span class="text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md shrink-0">${u.vertical}</span>
-                </div>
-            `).join('');
-        }
-
-        async function addNewDynamicModule() {
-            const role = document.getElementById('mod-role').value;
-            const vertical = document.getElementById('mod-vertical').value.trim() || 'ALL';
-            const category = document.getElementById('mod-category').value.trim() || 'State Initiative';
-            const title = document.getElementById('mod-title').value.trim();
-            const url = document.getElementById('mod-url').value.trim();
-            const desc = document.getElementById('mod-desc').value.trim() || 'Operational service delivery and monitoring module.';
-            const statusEl = document.getElementById('mod-add-status');
-            const btn = document.getElementById('add-mod-btn');
-
-            if (!title || !url) {
-                statusEl.className = "text-xs font-medium text-rose-600";
-                statusEl.innerText = "Title and URL are required.";
-                statusEl.classList.remove('hidden');
-                return;
-            }
-
-            const newMod = { role, vertical, title, url, category, desc };
-            sheetModules.push(newMod);
-            localStorage.setItem('csc_sheet_modules', JSON.stringify(sheetModules));
-            updateHomeModuleCounts();
-            renderCustomModulesList();
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Publishing...</span>';
-            try {
-                await fetch(syncApiUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify({ action: 'addModule', module: newMod })
-                });
-                statusEl.className = "text-xs font-medium text-emerald-700";
-                statusEl.innerText = "Published to Google Sheet & live for all users!";
-            } catch (e) {
-                statusEl.className = "text-xs font-medium text-amber-700";
-                statusEl.innerText = "Saved locally.";
-            }
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-plus"></i> <span>Publish to Sheet</span>';
-            statusEl.classList.remove('hidden');
-            document.getElementById('mod-title').value = '';
-            document.getElementById('mod-url').value = '';
-            document.getElementById('mod-desc').value = '';
-        }
-
-        function renderCustomModulesList() {
-            const container = document.getElementById('custom-modules-list');
-            if (!sheetModules.length) {
-                container.innerHTML = '<p class="text-xs text-slate-400 italic py-2">No modules found in Google Sheet yet.</p>';
-                return;
-            }
-            container.innerHTML = sheetModules.map(m => `
-                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-                    <div class="truncate pr-2">
-                        <span class="uppercase font-bold text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 mr-1">${m.role}</span>
-                        <span class="font-semibold text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 mr-1.5">${m.vertical || 'ALL'}</span>
-                        <span class="font-semibold text-slate-800">${m.title}</span>
-                    </div>
-                    <span class="text-[11px] text-slate-400 shrink-0">${m.category || ''}</span>
-                </div>
-            `).join('');
-        }
-
+        // =====================================================================
+        // ROLE WORKSPACE DASHBOARD (VLE / DM / VH)
+        // =====================================================================
         function renderDashboard(role) {
             const meta = ROLE_META[role];
             const modules = getFilteredModules(role);
@@ -962,7 +1307,7 @@
                 document.getElementById('nav-role-badge').innerText = `${activeVhUser.name} (${activeVhUser.vertical})`;
                 document.getElementById('banner-tag').innerHTML = `<i class="fas fa-user-tie"></i><span>VERTICAL: ${String(activeVhUser.vertical).toUpperCase()}</span>`;
                 document.getElementById('banner-title').innerText = `Welcome, ${activeVhUser.name}`;
-                document.getElementById('banner-desc').innerText = `Showing state operational modules assigned to your vertical (${activeVhUser.vertical}).`;
+                document.getElementById('banner-desc').innerText = `Showing live state operational modules assigned to your vertical (${activeVhUser.vertical}).`;
                 document.getElementById('banner-role').innerText = `${activeVhUser.user_id}`;
             } else {
                 document.getElementById('nav-role-badge').innerText = meta.roleBadge;
@@ -973,15 +1318,15 @@
             }
 
             document.getElementById('dashboard-banner').className = `bg-gradient-to-r ${meta.bannerGradient} text-white shadow-sm`;
-            document.getElementById('banner-count').innerHTML = `${String(modules.length).padStart(2, '0')} <span class="text-xs font-medium text-emerald-200 ml-1">Operational</span>`;
+            document.getElementById('banner-count').innerHTML = `${String(modules.length).padStart(2, '0')} <span class="text-xs font-medium text-emerald-200 ml-1">Live</span>`;
 
             const grid = document.getElementById('modules-grid');
             if (!modules.length) {
                 grid.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center">
                         <i class="fas fa-folder-open text-3xl text-slate-300 mb-3"></i>
-                        <p class="text-sm font-semibold text-slate-700">No modules assigned to this account yet.</p>
-                        <p class="text-xs text-slate-400 mt-1">Ensure matching 'role' and 'vertical' rows exist in the 'Modules' tab of your Google Sheet.</p>
+                        <p class="text-sm font-semibold text-slate-700">No live modules available for this account right now.</p>
+                        <p class="text-xs text-slate-400 mt-1">Modules marked as 'Not Live' in State Admin are hidden automatically.</p>
                     </div>`;
             } else {
                 grid.innerHTML = modules.map(mod => {
@@ -1019,6 +1364,7 @@
             }
 
             document.getElementById('role-selection-screen').classList.add('hidden');
+            document.getElementById('admin-page-view').classList.add('hidden');
             document.getElementById('dashboard-view').classList.remove('hidden');
             document.getElementById('moduleSearch').value = '';
         }
@@ -1026,11 +1372,13 @@
         function switchRole() { lockPortal(); }
 
         function lockPortal() {
+            isAuthenticated = false;
             sessionStorage.removeItem('csc_active_role');
             sessionStorage.removeItem('csc_active_vh');
             selectedRole = null;
             activeVhUser = null;
             document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('admin-page-view').classList.add('hidden');
             document.getElementById('role-selection-screen').classList.remove('hidden');
         }
 
