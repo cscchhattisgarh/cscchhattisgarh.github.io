@@ -690,8 +690,8 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-bold text-slate-900">District Manager (DM) Employee Accounts</h2>
-                            <p class="text-xs text-slate-500">DMs log in using their Employee ID and default PIN (<span class="font-mono font-bold">789789</span>), then update their personal PIN inside their dashboard.</p>
+                            <h2 class="text-base font-bold text-slate-900">District Manager (DM) Authorized Accounts</h2>
+                            <p class="text-xs text-slate-500">Strict Whitelist: Only pre-approved Employee IDs listed here (or in the <span class="font-mono font-semibold">DM_Users</span> sheet) can log in with default PIN <span class="font-mono font-bold">789789</span>.</p>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -709,6 +709,29 @@
                                 <!-- Dynamic rows -->
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Pre-Register Authorized DM Employee IDs -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Pre-Register Authorized DM Employee IDs</h3>
+                    <p class="text-xs text-slate-500 mb-4">Add one or multiple comma-separated Employee IDs (e.g., <span class="font-mono">EMP101, EMP102, DM_RAIPUR</span>). Default PIN <span class="font-mono font-bold">789789</span> will be assigned automatically.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Employee ID(s) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="new-dm-empids" placeholder="e.g., EMP101, EMP102, EMP103" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Default PIN</label>
+                            <input type="text" id="new-dm-pin" value="789789" maxlength="6" inputmode="numeric" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+                        <span id="dm-add-status" class="text-xs font-medium hidden"></span>
+                        <button onclick="addNewDmUsers()" id="add-dm-btn" class="ml-auto px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors flex items-center gap-2">
+                            <i class="fas fa-user-check"></i> <span>Authorize DM ID(s)</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1685,20 +1708,7 @@
                         registerFailedAttempt("Incorrect PIN for this Employee ID.");
                     }
                 } else {
-                    // First-time Emp ID login: verify against default DM PIN (789789)
-                    const matchedDefault = await verifyPinMatch(enteredPin, defaultDmPin);
-                    if (matchedDefault) {
-                        const newDm = { emp_id: empId, pin: enteredPin, isDefaultPin: true, name: "", district: "", mobile: "", email: "" };
-                        dmUsers.push(newDm);
-                        await persistPinsAndUsersLocally();
-                        postToCloud({ action: "addDmUser", user: newDm });
-
-                        activeDmUser = { emp_id: empId, name: "", district: "", mobile: "", email: "", pinHash: await hashPin(enteredPin), isDefaultPin: true };
-                        sessionStorage.setItem("csc_active_dm", JSON.stringify(activeDmUser));
-                        completeLogin(selectedRole);
-                    } else {
-                        registerFailedAttempt("New Employee ID must use the default PIN (789789).");
-                    }
+                    registerFailedAttempt("Unregistered Employee ID. Please contact State Admin to authorize your ID.");
                 }
                 return;
             }
@@ -2514,6 +2524,47 @@
             renderDmUsersTable();
             await postToCloud({ action: "updateDmPin", emp_id: d.emp_id, pin: "789789" });
             showToast(`PIN reset to 789789 for ${d.emp_id}.`, "success");
+        }
+
+        async function addNewDmUsers() {
+            const rawIds = document.getElementById("new-dm-empids").value.trim();
+            const pin = document.getElementById("new-dm-pin").value.replace(/[^0-9]/g, "") || "789789";
+            const statusEl = document.getElementById("dm-add-status");
+            const btn = document.getElementById("add-dm-btn");
+
+            const empIds = rawIds.split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+            if (!empIds.length || pin.length !== 6) {
+                statusEl.className = "text-xs font-medium text-rose-600";
+                statusEl.innerText = "Enter at least one Employee ID and a valid 6-digit PIN.";
+                statusEl.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Authorizing...</span>';
+
+            let addedCount = 0;
+            for (const emp_id of empIds) {
+                if (!dmUsers.some(d => String(d.emp_id).toUpperCase() === emp_id)) {
+                    const newDm = { emp_id, pin, isDefaultPin: pin === "789789", name: "", district: "", mobile: "", email: "" };
+                    dmUsers.push(newDm);
+                    await postToCloud({ action: "addDmUser", user: newDm });
+                    addedCount++;
+                }
+            }
+
+            await persistPinsAndUsersLocally();
+            renderDmUsersTable();
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user-check"></i> <span>Authorize DM ID(s)</span>';
+            document.getElementById("new-dm-empids").value = "";
+
+            statusEl.className = "text-xs font-medium text-emerald-700";
+            statusEl.innerText = addedCount
+                ? `${addedCount} Employee ID(s) authorized & synced!`
+                : "Entered Employee ID(s) already exist.";
+            statusEl.classList.remove("hidden");
         }
 
         async function updateVhUserVertical(index, newVertical) {
