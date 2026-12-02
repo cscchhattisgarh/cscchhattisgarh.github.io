@@ -582,6 +582,7 @@
                                 <option value="pin">Common 6-Digit PIN</option>
                                 <option value="emp_pin">Employee ID + Personal PIN</option>
                                 <option value="userid_pin">Vertical Head (User ID + PIN)</option>
+                                <option value="none">No PIN / Direct Access (Open)</option>
                             </select>
                         </div>
                         <div id="role-pin-wrapper">
@@ -1406,6 +1407,9 @@
                     authBadgeText = "User ID + PIN";
                     authBadgeIcon = "fas fa-id-badge";
                     countLabel = liveCount ? `${String(liveCount).padStart(2, "0")} Live • ID Filtered` : "ID Filtered";
+                } else if (role.authType === "none") {
+                    authBadgeText = "Direct Access";
+                    authBadgeIcon = "fas fa-unlock";
                 }
 
                 return `
@@ -1518,6 +1522,10 @@
             } else {
                 const roleObj = getRoleById(roleId);
                 if (!roleObj) return;
+                if (roleObj.authType === "none") {
+                    completeLogin(roleId);
+                    return;
+                }
                 const st = ACCENT_STYLES[roleObj.accent] || ACCENT_STYLES.indigo;
 
                 document.getElementById("auth-modal-title").innerText = roleObj.name;
@@ -2284,7 +2292,7 @@
         // --- TAB 2: MANAGE ROLES ---
         function toggleRolePinField() {
             const authType = document.getElementById("role-auth-type").value;
-            document.getElementById("role-pin-wrapper").classList.toggle("hidden", authType === "userid_pin");
+            document.getElementById("role-pin-wrapper").classList.toggle("hidden", authType === "userid_pin" || authType === "none");
         }
 
         function renderAdminRolesTable() {
@@ -2294,7 +2302,8 @@
             const authLabels = {
                 pin: "Common 6-Digit PIN",
                 emp_pin: "Emp ID + Personal PIN",
-                userid_pin: "User ID + Vertical PIN"
+                userid_pin: "User ID + Vertical PIN",
+                none: "No PIN (Direct Access)"
             };
 
             tbody.innerHTML = portalRoles.map((r, idx) => {
@@ -2393,9 +2402,9 @@
                     portalRoles[idx] = {
                         ...portalRoles[idx],
                         name, subtitle, description, authType, icon, accent,
-                        pin: pin.length === 6 ? pin : portalRoles[idx].pin
+                        pin: authType === "none" ? "" : (pin.length === 6 ? pin : portalRoles[idx].pin)
                     };
-                    if (pin.length === 6) activePins[editId] = pin;
+                    if (authType !== "none" && pin.length === 6) activePins[editId] = pin;
                 }
             } else {
                 if (portalRoles.some(r => r.id === rawId)) {
