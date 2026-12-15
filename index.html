@@ -28,7 +28,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col no-select" oncontextmenu="return false;">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
     <!-- Global Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -668,7 +668,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">6-Digit PIN</label>
-                            <input type="text" id="new-vh-pin" maxlength="6" inputmode="numeric" placeholder="123456" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none">
+                            <input type="password" id="new-vh-pin" maxlength="6" inputmode="numeric" autocomplete="new-password" placeholder="6 digits" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Officer Name</label>
@@ -692,7 +692,7 @@
                     <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h2 class="text-base font-bold text-slate-900">District Manager (DM) Authorized Accounts</h2>
-                            <p class="text-xs text-slate-500">Strict Whitelist: Only pre-approved Employee IDs listed here (or in the <span class="font-mono font-semibold">DM_Users</span> sheet) can log in with default PIN <span class="font-mono font-bold">789789</span>.</p>
+                            <p class="text-xs text-slate-500">Strict Whitelist: Only pre-approved Employee IDs listed here (or in the <span class="font-mono font-semibold">DM_Users</span> sheet) can log in using their assigned temporary or personal 6-digit PIN.</p>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -716,7 +716,7 @@
                 <!-- Pre-Register Authorized DM Employee IDs -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                     <h3 class="text-sm font-bold text-slate-900 mb-1">Pre-Register Authorized DM Employee IDs</h3>
-                    <p class="text-xs text-slate-500 mb-4">Add one or multiple comma-separated Employee IDs (e.g., <span class="font-mono">EMP101, EMP102, DM_RAIPUR</span>). Default PIN <span class="font-mono font-bold">789789</span> will be assigned automatically.</p>
+                    <p class="text-xs text-slate-500 mb-4">Add one or multiple comma-separated Employee IDs (e.g., <span class="font-mono">EMP101, EMP102, DM_RAIPUR</span>) and set a temporary 6-digit onboarding PIN (must be changed on first login).</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="sm:col-span-2">
@@ -724,8 +724,8 @@
                             <input type="text" id="new-dm-empids" placeholder="e.g., EMP101, EMP102, EMP103" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Default PIN</label>
-                            <input type="text" id="new-dm-pin" value="789789" maxlength="6" inputmode="numeric" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Temporary 6-Digit PIN <span class="text-rose-500">*</span></label>
+                            <input type="password" id="new-dm-pin" placeholder="Enter 6 digits" maxlength="6" inputmode="numeric" autocomplete="new-password" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                         </div>
                     </div>
                     <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
@@ -920,19 +920,18 @@
                     <button onclick="reloadApp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Retry Load</button>
                 </div>
             </div>
-            <iframe id="app-frame" src="about:blank" class="w-full h-full border-0" onload="hideLoader()" referrerpolicy="no-referrer"></iframe>
+            <iframe id="app-frame" src="about:blank" class="w-full h-full border-0" onload="hideLoader()" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
         </div>
     </div>
 
     <script>
         // =====================================================================
         // CONFIGURATION, ACCENT THEME MAP & SECURITY HELPERS
+        // Hardened Mode: ZERO PINs, passwords, or user lists stored in frontend!
         // =====================================================================
-        const DEFAULT_PINS = { vle: "000000", dm: "789789", admin: "000000" };
         const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbyKx-O0my9hntNSyZyVro-raRuQSCBu-Tf8PzwdkrKeJTwpGZdOki6w_V5X5S093Ls/exec";
         const SESSION_IDLE_LIMIT_MS = 30 * 60 * 1000; // 30 minutes auto-lock
-        const MAX_AUTH_ATTEMPTS = 5;
-        const LOCKOUT_DURATION_SEC = 30;
+        const LOCKOUT_DURATION_SEC = 60;
 
         const BASE_VERTICALS = [
             "ALL", "Training", "Banking", "DigiPay", "AgriStack", "G2C",
@@ -1040,9 +1039,9 @@
                 icon: "fas fa-store",
                 accent: "blue",
                 authType: "pin",
-                pin: "000000",
                 status: "Active",
-                isCore: true
+                isCore: true,
+                liveCount: 0
             },
             {
                 id: "dm",
@@ -1052,9 +1051,9 @@
                 icon: "fas fa-user-shield",
                 accent: "indigo",
                 authType: "emp_pin",
-                pin: "789789",
                 status: "Active",
-                isCore: true
+                isCore: true,
+                liveCount: 0
             },
             {
                 id: "vh",
@@ -1064,9 +1063,9 @@
                 icon: "fas fa-user-tie",
                 accent: "teal",
                 authType: "userid_pin",
-                pin: "",
                 status: "Active",
-                isCore: true
+                isCore: true,
+                liveCount: 0
             }
         ];
 
@@ -1094,30 +1093,11 @@
             return "";
         }
 
-        // SHA-256 hashing for local storage security
-        async function hashPin(pin) {
-            const clean = String(pin || "").trim();
-            if (!clean) return "";
-            if (window.crypto && window.crypto.subtle) {
-                const buf = new TextEncoder().encode("csc_cg_salt_2026:" + clean);
-                const digest = await crypto.subtle.digest("SHA-256", buf);
-                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-            }
-            return "b64:" + btoa(clean);
-        }
-
-        async function verifyPinMatch(enteredPin, storedValue) {
-            const clean = String(enteredPin || "").trim();
-            const stored = String(storedValue || "").trim();
-            if (!clean || !stored) return false;
-            if (/^[a-f0-9]{64}$/i.test(stored)) {
-                return (await hashPin(clean)) === stored;
-            }
-            if (stored.startsWith("b64:")) {
-                return ("b64:" + btoa(clean)) === stored;
-            }
-            return clean === stored;
-        }
+        // Server-side auth handles all hashing (per-user random salt + SHA-256)
+        // Purge any legacy client-side credential caches from older versions
+        try {
+            ["csc_portal_pins", "csc_portal_roles", "csc_vh_users", "csc_dm_users", "csc_sheet_modules"].forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
 
         function showToast(message, type = "info") {
             const container = document.getElementById("toast-container");
@@ -1145,84 +1125,27 @@
         }
 
         // =====================================================================
-        // APPLICATION STATE
+        // APPLICATION STATE (NO CREDENTIALS OR USER LISTS IN LOCALSTORAGE)
         // =====================================================================
-        let activePins = { ...DEFAULT_PINS };
         let syncApiUrl = localStorage.getItem("csc_sync_url") || DEFAULT_SYNC_URL || "";
+        let sessionToken = sessionStorage.getItem("csc_session_token") || "";
         let portalRoles = JSON.parse(JSON.stringify(DEFAULT_ROLES));
         let sheetModules = [];
         let vhUsers = [];
-        let dmUsers = []; // { emp_id, pin (hashed locally or plain from sheet), isDefaultPin }
+        let dmUsers = [];
 
         let activeVhUser = null;
         let activeDmUser = null;
         let isAuthenticated = false;
         let selectedRole = null;
 
-        let failedAuthCount = 0;
         let authLockoutUntil = 0;
         let lockoutTimer = null;
         let idleTimer = null;
         let iframeTimeout = null;
 
-        function loadLocalState() {
-            try {
-                const savedPins = localStorage.getItem("csc_portal_pins");
-                if (savedPins) activePins = { ...activePins, ...JSON.parse(savedPins) };
-
-                const savedRoles = localStorage.getItem("csc_portal_roles");
-                if (savedRoles) {
-                    const parsedRoles = JSON.parse(savedRoles);
-                    if (Array.isArray(parsedRoles) && parsedRoles.length) portalRoles = parsedRoles;
-                }
-
-                const savedMods = localStorage.getItem("csc_sheet_modules");
-                if (savedMods) sheetModules = JSON.parse(savedMods);
-
-                const savedVh = localStorage.getItem("csc_vh_users");
-                if (savedVh) vhUsers = JSON.parse(savedVh);
-
-                const savedDm = localStorage.getItem("csc_dm_users");
-                if (savedDm) dmUsers = JSON.parse(savedDm);
-
-                const savedActiveVh = sessionStorage.getItem("csc_active_vh");
-                if (savedActiveVh) activeVhUser = JSON.parse(savedActiveVh);
-
-                const savedActiveDm = sessionStorage.getItem("csc_active_dm");
-                if (savedActiveDm) activeDmUser = JSON.parse(savedActiveDm);
-            } catch (e) {}
-        }
-        loadLocalState();
-
-        // Save state safely (hashing PINs in localStorage so plaintext PINs aren't left exposed)
-        async function persistPinsAndUsersLocally() {
-            try {
-                const hashedPins = {};
-                for (const k of Object.keys(activePins)) {
-                    const v = String(activePins[k] || "");
-                    hashedPins[k] = /^[a-f0-9]{64}$/i.test(v) ? v : await hashPin(v);
-                }
-                localStorage.setItem("csc_portal_pins", JSON.stringify(hashedPins));
-
-                const safeRoles = await Promise.all(portalRoles.map(async r => ({
-                    ...r,
-                    pin: r.pin ? (/^[a-f0-9]{64}$/i.test(r.pin) ? r.pin : await hashPin(r.pin)) : ""
-                })));
-                localStorage.setItem("csc_portal_roles", JSON.stringify(safeRoles));
-
-                const safeVh = await Promise.all(vhUsers.map(async u => ({
-                    ...u,
-                    pin: u.pin ? (/^[a-f0-9]{64}$/i.test(String(u.pin)) ? u.pin : await hashPin(u.pin)) : ""
-                })));
-                localStorage.setItem("csc_vh_users", JSON.stringify(safeVh));
-
-                const safeDm = await Promise.all(dmUsers.map(async d => ({
-                    ...d,
-                    pin: d.pin ? (/^[a-f0-9]{64}$/i.test(String(d.pin)) ? d.pin : await hashPin(d.pin)) : ""
-                })));
-                localStorage.setItem("csc_dm_users", JSON.stringify(safeDm));
-            } catch (e) {}
-        }
+        // Kept as a no-op helper so callers stay clean without persisting secrets
+        async function persistPinsAndUsersLocally() { return; }
 
         function getRoleById(roleId) {
             return portalRoles.find(r => r.id.toLowerCase() === String(roleId || "").toLowerCase());
@@ -1275,39 +1198,47 @@
         }
 
         // =====================================================================
-        // CLOUD SYNC (READ & WRITE)
+        // CLOUD SYNC (STRICT BACKEND-ONLY AUTH + SESSION TOKEN)
         // =====================================================================
-        async function postToCloud(payload) {
+        async function postToCloud(payload, skipAuth = false) {
             if (!syncApiUrl) return { ok: false, reason: "no_url" };
+            const body = skipAuth ? { ...payload } : { ...payload, token: sessionToken };
             try {
-                // Using text/plain avoids CORS preflight while still allowing JSON response if Apps Script permits
                 const res = await fetch(syncApiUrl, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify(body)
                 });
                 if (res.ok) {
-                    try {
-                        const json = await res.json();
-                        return { ok: json.status !== "error", data: json };
-                    } catch (_) {
-                        return { ok: true };
+                    const json = await res.json();
+                    if (json.code === "UNAUTHORIZED" && isAuthenticated && !skipAuth) {
+                        lockPortal();
+                        showToast("Session expired. Please log in again.", "warning");
                     }
+                    return { ok: json.status !== "error", data: json };
                 }
                 return { ok: false, reason: "http_" + res.status };
             } catch (err) {
-                // Fallback to no-cors only if CORS header blocks reading response
-                try {
-                    await fetch(syncApiUrl, {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify(payload)
-                    });
-                    return { ok: true, opaque: true };
-                } catch (e2) {
-                    return { ok: false, reason: "network" };
-                }
+                return { ok: false, reason: "network" };
+            }
+        }
+
+        function applyServerState(data) {
+            if (data.token) {
+                sessionToken = data.token;
+                sessionStorage.setItem("csc_session_token", sessionToken);
+            }
+            if (Array.isArray(data.roles) && data.roles.length) {
+                portalRoles = data.roles;
+            }
+            if (Array.isArray(data.modules)) {
+                sheetModules = data.modules;
+            }
+            if (Array.isArray(data.vhUsers)) {
+                vhUsers = data.vhUsers;
+            }
+            if (Array.isArray(data.dmUsers)) {
+                dmUsers = data.dmUsers;
             }
         }
 
@@ -1315,66 +1246,44 @@
             const badge = document.getElementById("cloud-sync-badge");
             if (!syncApiUrl) {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full";
-                badge.innerHTML = '<i class="fas fa-database text-[10px]"></i> Local Mode';
+                badge.innerHTML = '<i class="fas fa-database text-[10px]"></i> API Not Configured';
                 return;
             }
             try {
-                const res = await fetch(`${syncApiUrl}?action=getAll&t=${Date.now()}`, { cache: "no-store" });
-                const data = await res.json();
-
-                if (data.pins) {
-                    Object.keys(data.pins).forEach(k => {
-                        if (data.pins[k]) activePins[k] = String(data.pins[k]).trim();
-                    });
-                    // Ensure DM default PIN falls back to 789789 if empty
-                    if (!activePins.dm) activePins.dm = "789789";
-                }
-
-                if (Array.isArray(data.roles) && data.roles.length) {
-                    // Merge cloud roles with core defaults so core roles always stay intact
-                    const merged = [...data.roles];
-                    DEFAULT_ROLES.forEach(def => {
-                        if (!merged.some(r => r.id.toLowerCase() === def.id)) merged.unshift(def);
-                    });
-                    portalRoles = merged;
-                }
-
-                // Sync activePins into portalRoles for common-pin roles
-                portalRoles.forEach(r => {
-                    if (r.authType === "pin" && activePins[r.id]) {
-                        r.pin = activePins[r.id];
+                // If logged in, refresh strictly via authenticated session endpoint
+                if (isAuthenticated && sessionToken) {
+                    const res = await postToCloud({ action: "getSession" });
+                    if (res.ok && res.data) {
+                        applyServerState(res.data);
+                        if (res.data.roleId === "admin") renderAdminFullPage();
+                        else {
+                            if (res.data.profile && res.data.role && res.data.role.authType === "emp_pin") activeDmUser = res.data.profile;
+                            if (res.data.profile && res.data.role && res.data.role.authType === "userid_pin") activeVhUser = res.data.profile;
+                            renderDashboard(res.data.roleId);
+                        }
+                        badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full";
+                        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Secure Session';
+                        if (showAlert) showToast("Synced latest data securely!", "success");
+                        return;
                     }
-                });
-
-                if (Array.isArray(data.vhUsers)) {
-                    vhUsers = data.vhUsers;
                 }
 
-                if (Array.isArray(data.dmUsers)) {
-                    dmUsers = data.dmUsers;
+                // Public screen: fetch ONLY non-sensitive role card metadata
+                const res = await fetch(`${syncApiUrl}?action=getPublicRoles&t=${Date.now()}`, { cache: "no-store" });
+                const data = await res.json();
+                if (data.status === "ok" && Array.isArray(data.roles) && data.roles.length) {
+                    portalRoles = data.roles;
+                    badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full";
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Secured & Synced';
+                    renderRoleSelectionCards();
+                    if (showAlert) showToast("Portal synced securely!", "success");
+                } else {
+                    badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full";
+                    badge.innerHTML = '<i class="fas fa-shield-alt text-[10px]"></i> Backend Update Pending';
                 }
-
-                if (Array.isArray(data.modules)) {
-                    sheetModules = data.modules;
-                    localStorage.setItem("csc_sheet_modules", JSON.stringify(sheetModules));
-                }
-
-                await persistPinsAndUsersLocally();
-
-                badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full";
-                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sheet Synced';
-
-                renderRoleSelectionCards();
-
-                if (isAuthenticated && selectedRole) {
-                    if (selectedRole === "admin") renderAdminFullPage();
-                    else if (getRoleById(selectedRole)) renderDashboard(selectedRole);
-                }
-
-                if (showAlert) showToast("Synced latest roles, accounts & modules from Google Sheet!", "success");
             } catch (err) {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full";
-                badge.innerHTML = '<i class="fas fa-exclamation-circle text-[10px]"></i> Cached Mode';
+                badge.innerHTML = '<i class="fas fa-exclamation-circle text-[10px]"></i> Offline';
             }
         }
 
@@ -1394,7 +1303,9 @@
 
             grid.innerHTML = activeRoles.map(role => {
                 const st = ACCENT_STYLES[role.accent] || ACCENT_STYLES.indigo;
-                const liveCount = sheetModules.filter(m => parseModuleRoles(m.role).includes(role.id.toLowerCase()) && isModuleLive(m)).length;
+                const liveCount = typeof role.liveCount === "number"
+                    ? role.liveCount
+                    : sheetModules.filter(m => parseModuleRoles(m.role).includes(role.id.toLowerCase()) && isModuleLive(m)).length;
 
                 let authBadgeText = "6-Digit PIN";
                 let authBadgeIcon = "fas fa-lock";
@@ -1468,30 +1379,30 @@
 
         window.addEventListener("DOMContentLoaded", async () => {
             renderRoleSelectionCards();
-            await refreshCloudData();
 
+            // Attempt secure server-side session restore if token exists
+            if (sessionToken) {
+                const res = await postToCloud({ action: "getSession" });
+                if (res.ok && res.data) {
+                    applyServerState(res.data);
+                    isAuthenticated = true;
+                    selectedRole = res.data.roleId;
+                    if (res.data.role && res.data.role.authType === "emp_pin") activeDmUser = res.data.profile || null;
+                    if (res.data.role && res.data.role.authType === "userid_pin") activeVhUser = res.data.profile || null;
+                    resetIdleTimer();
+                    if (selectedRole === "admin") renderAdminFullPage();
+                    else renderDashboard(selectedRole);
+                    return;
+                } else {
+                    sessionToken = "";
+                    sessionStorage.removeItem("csc_session_token");
+                }
+            }
+
+            await refreshCloudData();
             const urlParams = new URLSearchParams(window.location.search);
             const paramRole = urlParams.get("role");
-            const activeSessionRole = sessionStorage.getItem("csc_active_role");
-
-            if (activeSessionRole === "admin") {
-                isAuthenticated = true;
-                selectedRole = "admin";
-                resetIdleTimer();
-                renderAdminFullPage();
-            } else if (activeSessionRole && getRoleById(activeSessionRole)) {
-                const rObj = getRoleById(activeSessionRole);
-                if (rObj.authType === "userid_pin" && !activeVhUser) {
-                    openAuthModal(activeSessionRole);
-                } else if (rObj.authType === "emp_pin" && !activeDmUser) {
-                    openAuthModal(activeSessionRole);
-                } else {
-                    isAuthenticated = true;
-                    selectedRole = activeSessionRole;
-                    resetIdleTimer();
-                    renderDashboard(selectedRole);
-                }
-            } else if (paramRole && (getRoleById(paramRole) || paramRole === "admin")) {
+            if (paramRole && (getRoleById(paramRole) || paramRole === "admin")) {
                 openAuthModal(paramRole);
             }
         });
@@ -1537,7 +1448,7 @@
                     userWrapper.classList.remove("hidden");
                     userLabel.innerText = "District Manager Employee ID";
                     userInput.placeholder = "e.g., EMP101 or DM_RAIPUR";
-                    pinPrompt.innerText = "Enter your 6-digit PIN (Default for new ID: 789789)";
+                    pinPrompt.innerText = "Enter your 6-digit personal or temporary PIN";
                 } else if (roleObj.authType === "userid_pin") {
                     userWrapper.classList.remove("hidden");
                     userLabel.innerText = "Vertical Head User ID";
@@ -1625,154 +1536,69 @@
                 return;
             }
 
-            // 1. Admin Auth
-            if (selectedRole === "admin") {
-                let matched = await verifyPinMatch(enteredPin, activePins.admin);
-                if (!matched && syncApiUrl) {
-                    await refreshCloudData();
-                    matched = await verifyPinMatch(enteredPin, activePins.admin);
-                }
-                if (matched) {
-                    completeLogin("admin");
-                } else {
-                    registerFailedAttempt("Incorrect Master PIN. Please verify and try again.");
-                }
-                return;
-            }
-
-            const roleObj = getRoleById(selectedRole);
-            if (!roleObj) return;
-
-            // 2. Vertical Head (User ID + PIN)
-            if (roleObj.authType === "userid_pin") {
-                const enteredId = document.getElementById("auth-userid-input").value.trim().toLowerCase();
-                if (!enteredId) {
-                    showAuthError("Please enter your User ID.");
+            const roleObj = selectedRole === "admin" ? null : getRoleById(selectedRole);
+            let userId = "";
+            if (roleObj && (roleObj.authType === "emp_pin" || roleObj.authType === "userid_pin")) {
+                userId = document.getElementById("auth-userid-input").value.trim();
+                if (!userId) {
+                    showAuthError(roleObj.authType === "emp_pin" ? "Please enter your Employee ID." : "Please enter your User ID.");
                     document.getElementById("auth-userid-input").focus();
                     return;
                 }
+            }
 
-                let matchedUser = null;
-                for (const u of vhUsers) {
-                    if (String(u.user_id).trim().toLowerCase() === enteredId && await verifyPinMatch(enteredPin, u.pin)) {
-                        matchedUser = u;
-                        break;
-                    }
-                }
-                if (!matchedUser && syncApiUrl) {
-                    await refreshCloudData();
-                    for (const u of vhUsers) {
-                        if (String(u.user_id).trim().toLowerCase() === enteredId && await verifyPinMatch(enteredPin, u.pin)) {
-                            matchedUser = u;
-                            break;
-                        }
-                    }
-                }
+            const unlockBtn = document.getElementById("unlock-btn");
+            unlockBtn.disabled = true;
+            const prevHtml = unlockBtn.innerHTML;
+            unlockBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i> Verifying...';
 
-                if (matchedUser) {
-                    activeVhUser = { ...matchedUser, pinHash: await hashPin(enteredPin) };
-                    delete activeVhUser.pin; // Don't keep plaintext PIN in sessionStorage
-                    sessionStorage.setItem("csc_active_vh", JSON.stringify(activeVhUser));
-                    completeLogin(selectedRole);
-                } else {
-                    registerFailedAttempt("Invalid User ID or PIN. Please verify and try again.");
+            const res = await postToCloud({
+                action: "login",
+                roleId: selectedRole,
+                userId,
+                pin: enteredPin
+            }, true);
+
+            unlockBtn.disabled = false;
+            unlockBtn.innerHTML = prevHtml;
+
+            if (!res.ok || !res.data || res.data.status !== "ok") {
+                const msg = (res.data && res.data.message) || "Authentication failed. Please try again.";
+                if (res.data && res.data.code === "LOCKED" && res.data.retryAfter) {
+                    authLockoutUntil = Date.now() + Number(res.data.retryAfter) * 1000;
+                    updateLockoutUI();
                 }
+                showAuthError(msg);
                 return;
             }
 
-            // 3. District Manager (Employee ID + Personal PIN, default 789789)
-            if (roleObj.authType === "emp_pin") {
-                const empId = document.getElementById("auth-userid-input").value.trim().toUpperCase();
-                if (!empId) {
-                    showAuthError("Please enter your Employee ID.");
-                    document.getElementById("auth-userid-input").focus();
-                    return;
-                }
-
-                let existingDm = dmUsers.find(d => String(d.emp_id).trim().toUpperCase() === empId);
-                if (!existingDm && syncApiUrl) {
-                    await refreshCloudData();
-                    existingDm = dmUsers.find(d => String(d.emp_id).trim().toUpperCase() === empId);
-                }
-
-                const defaultDmPin = roleObj.pin || activePins.dm || "789789";
-
-                if (existingDm) {
-                    const matched = await verifyPinMatch(enteredPin, existingDm.pin);
-                    if (matched) {
-                        const isDefault = await verifyPinMatch(enteredPin, defaultDmPin);
-                        activeDmUser = {
-                            emp_id: empId,
-                            name: existingDm.name || "",
-                            district: existingDm.district || "",
-                            mobile: existingDm.mobile || "",
-                            email: existingDm.email || "",
-                            pinHash: await hashPin(enteredPin),
-                            isDefaultPin: existingDm.isDefaultPin !== undefined ? existingDm.isDefaultPin : isDefault
-                        };
-                        sessionStorage.setItem("csc_active_dm", JSON.stringify(activeDmUser));
-                        completeLogin(selectedRole);
-                    } else {
-                        registerFailedAttempt("Incorrect PIN for this Employee ID.");
-                    }
-                } else {
-                    registerFailedAttempt("Unregistered Employee ID. Please contact State Admin to authorize your ID.");
-                }
-                return;
-            }
-
-            // 4. Standard Common 6-Digit PIN Role (VLE or Custom Common-PIN Role)
-            const expectedPin = roleObj.pin || activePins[roleObj.id] || "";
-            let matched = await verifyPinMatch(enteredPin, expectedPin);
-            if (!matched && syncApiUrl) {
-                await refreshCloudData();
-                const refreshedRole = getRoleById(selectedRole);
-                matched = await verifyPinMatch(enteredPin, (refreshedRole && refreshedRole.pin) || activePins[selectedRole]);
-            }
-
-            if (matched) {
-                completeLogin(selectedRole);
+            applyServerState(res.data);
+            if (res.data.roleId === "admin") {
+                activeVhUser = null;
+                activeDmUser = null;
+            } else if (res.data.role && res.data.role.authType === "emp_pin") {
+                activeDmUser = res.data.profile || null;
+                activeVhUser = null;
+            } else if (res.data.role && res.data.role.authType === "userid_pin") {
+                activeVhUser = res.data.profile || null;
+                activeDmUser = null;
             } else {
-                registerFailedAttempt("Incorrect PIN. Please verify and try again.");
+                activeVhUser = null;
+                activeDmUser = null;
             }
+
+            completeLogin(res.data.roleId);
         }
 
         function completeLogin(roleId) {
-            failedAuthCount = 0;
             authLockoutUntil = 0;
             isAuthenticated = true;
+            selectedRole = roleId;
             document.getElementById("auth-modal").classList.add("hidden");
-            sessionStorage.setItem("csc_active_role", roleId);
             resetIdleTimer();
 
-            if (roleId === "admin") {
-                activeVhUser = null;
-                activeDmUser = null;
-                sessionStorage.removeItem("csc_active_vh");
-                sessionStorage.removeItem("csc_active_dm");
-                renderAdminFullPage();
-            } else {
-                const rObj = getRoleById(roleId);
-                if (!rObj || rObj.authType !== "userid_pin") {
-                    activeVhUser = null;
-                    sessionStorage.removeItem("csc_active_vh");
-                }
-                if (!rObj || rObj.authType !== "emp_pin") {
-                    activeDmUser = null;
-                    sessionStorage.removeItem("csc_active_dm");
-                }
-                renderDashboard(roleId);
-            }
-        }
-
-        function registerFailedAttempt(msg) {
-            failedAuthCount++;
-            if (failedAuthCount >= MAX_AUTH_ATTEMPTS) {
-                authLockoutUntil = Date.now() + LOCKOUT_DURATION_SEC * 1000;
-                failedAuthCount = 0;
-                updateLockoutUI();
-            }
-            showAuthError(msg);
+            if (roleId === "admin") renderAdminFullPage();
+            else renderDashboard(roleId);
         }
 
         function showAuthError(msg) {
@@ -1907,42 +1733,28 @@
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Saving...</span>';
 
-                const validCurr = await verifyPinMatch(currPin, activeDmUser.pinHash);
-                if (!validCurr) {
-                    errEl.innerText = "Current PIN is incorrect.";
-                    errEl.classList.remove("hidden");
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-check"></i> <span>Save Profile & PIN</span>';
-                    return;
-                }
-
-                const finalPin = changingPin ? newPin : currPin;
-                const dmIdx = dmUsers.findIndex(d => String(d.emp_id).toUpperCase() === activeDmUser.emp_id);
-                const updatedRecord = {
-                    emp_id: activeDmUser.emp_id,
-                    pin: finalPin,
-                    isDefaultPin: false,
+                const res = await postToCloud({
+                    action: "updateDmProfile",
+                    currentPin: currPin,
+                    newPin: changingPin ? newPin : "",
                     name,
                     district,
                     mobile,
                     email
-                };
-                if (dmIdx >= 0) dmUsers[dmIdx] = updatedRecord;
-                else dmUsers.push(updatedRecord);
+                });
 
-                activeDmUser = {
-                    emp_id: activeDmUser.emp_id,
-                    name,
-                    district,
-                    mobile,
-                    email,
-                    pinHash: await hashPin(finalPin),
-                    isDefaultPin: false
-                };
-                sessionStorage.setItem("csc_active_dm", JSON.stringify(activeDmUser));
-                await persistPinsAndUsersLocally();
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check"></i> <span>Save Profile & PIN</span>';
 
-                await postToCloud({ action: "updateDmProfile", user: updatedRecord });
+                if (!res.ok) {
+                    errEl.innerText = (res.data && res.data.message) || "Failed to update profile.";
+                    errEl.classList.remove("hidden");
+                    return;
+                }
+
+                activeDmUser = (res.data && res.data.profile) || {
+                    emp_id: activeDmUser.emp_id, name, district, mobile, email, isDefaultPin: false
+                };
                 renderDashboard(selectedRole);
                 showToast(`Profile & PIN saved for ${name} (${district})!`, "success");
                 closeChangePinModal();
@@ -1966,23 +1778,21 @@
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Updating...</span>';
 
-                const validCurr = await verifyPinMatch(currPin, activeVhUser.pinHash);
-                if (!validCurr) {
-                    errEl.innerText = "Current PIN is incorrect.";
+                const res = await postToCloud({
+                    action: "updateVhPin",
+                    currentPin: currPin,
+                    newPin
+                });
+
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check"></i> <span>Update PIN</span>';
+
+                if (!res.ok) {
+                    errEl.innerText = (res.data && res.data.message) || "Failed to update PIN.";
                     errEl.classList.remove("hidden");
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-check"></i> <span>Update PIN</span>';
                     return;
                 }
 
-                const vhIdx = vhUsers.findIndex(u => String(u.user_id).toLowerCase() === String(activeVhUser.user_id).toLowerCase());
-                if (vhIdx >= 0) vhUsers[vhIdx].pin = newPin;
-
-                activeVhUser.pinHash = await hashPin(newPin);
-                sessionStorage.setItem("csc_active_vh", JSON.stringify(activeVhUser));
-                await persistPinsAndUsersLocally();
-
-                await postToCloud({ action: "updateVhPin", user_id: activeVhUser.user_id, pin: newPin });
                 showToast(`PIN updated for ${activeVhUser.user_id}!`, "success");
                 closeChangePinModal();
             }
@@ -2003,13 +1813,12 @@
             document.getElementById("admin-banner-mod-count").innerText = String(sheetModules.length).padStart(2, "0");
             document.getElementById("admin-banner-vh-count").innerText = String(vhUsers.length).padStart(2, "0");
 
-            const isHash = s => /^[a-f0-9]{64}$/i.test(String(s || ""));
-            document.getElementById("admin-vle-pin").value = isHash(activePins.vle) ? "" : activePins.vle;
-            document.getElementById("admin-vle-pin").placeholder = isHash(activePins.vle) ? "Saved (Enter 6 digits to change)" : "000000";
-            document.getElementById("admin-dm-pin").value = isHash(activePins.dm) ? "" : activePins.dm;
-            document.getElementById("admin-dm-pin").placeholder = isHash(activePins.dm) ? "Saved (Default: 789789)" : "789789";
-            document.getElementById("admin-master-pin").value = isHash(activePins.admin) ? "" : activePins.admin;
-            document.getElementById("admin-master-pin").placeholder = isHash(activePins.admin) ? "Saved (Enter 6 digits to change)" : "000000";
+            document.getElementById("admin-vle-pin").value = "";
+            document.getElementById("admin-vle-pin").placeholder = "Enter 6 digits to change";
+            document.getElementById("admin-dm-pin").value = "";
+            document.getElementById("admin-dm-pin").placeholder = "Enter 6 digits to change";
+            document.getElementById("admin-master-pin").value = "";
+            document.getElementById("admin-master-pin").placeholder = "Enter 6 digits to change";
             document.getElementById("admin-sync-url").value = syncApiUrl;
 
             populateRoleFilterAndCheckboxes();
@@ -2179,7 +1988,6 @@
             };
 
             sheetModules[idx] = updated;
-            localStorage.setItem("csc_sheet_modules", JSON.stringify(sheetModules));
             renderRoleSelectionCards();
             renderAdminModulesTable();
             populateNewVhVerticalDropdown();
@@ -2188,6 +1996,7 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Saving...</span>';
             const res = await postToCloud({ action: "updateModule", rowIndex: mod.rowIndex || (idx + 2), module: updated });
+            if (res.ok && res.data) applyServerState(res.data);
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-save"></i> <span>Save Changes</span>';
 
@@ -2202,12 +2011,12 @@
             if (!confirm(`Delete module "${mod.title}"?`)) return;
 
             sheetModules.splice(idx, 1);
-            localStorage.setItem("csc_sheet_modules", JSON.stringify(sheetModules));
             renderRoleSelectionCards();
             renderAdminModulesTable();
             closeEditModuleModal();
 
-            await postToCloud({ action: "deleteModule", rowIndex: mod.rowIndex || (idx + 2), title: mod.title });
+            const res = await postToCloud({ action: "deleteModule", rowIndex: mod.rowIndex || (idx + 2), title: mod.title });
+            if (res.ok && res.data) { applyServerState(res.data); renderAdminModulesTable(); }
             showToast("Module deleted.", "info");
         }
 
@@ -2217,17 +2026,14 @@
             const newStatus = isModuleLive(mod) ? "Not Live" : "Live";
             mod.status = newStatus;
 
-            localStorage.setItem("csc_sheet_modules", JSON.stringify(sheetModules));
-            renderRoleSelectionCards();
-            renderAdminModulesTable();
-
-            await postToCloud({
+            const res = await postToCloud({
                 action: "toggleModuleStatus",
                 rowIndex: mod.rowIndex || (index + 2),
                 title: mod.title,
                 role: mod.role,
                 status: newStatus
             });
+            if (res.ok && res.data) { applyServerState(res.data); renderAdminModulesTable(); }
             showToast(`"${mod.title}" set to ${newStatus}.`, "success");
         }
 
@@ -2269,14 +2075,8 @@
             };
 
             sheetModules.push(newMod);
-            localStorage.setItem("csc_sheet_modules", JSON.stringify(sheetModules));
-            renderRoleSelectionCards();
-            renderAdminModulesTable();
-            populateNewVhVerticalDropdown();
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Publishing...</span>';
             const res = await postToCloud({ action: "addModule", module: newMod });
+            if (res.ok && res.data) { applyServerState(res.data); renderAdminModulesTable(); }
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-plus"></i> <span>Publish Module to Sheet</span>';
 
@@ -2404,7 +2204,7 @@
                         name, subtitle, description, authType, icon, accent,
                         pin: authType === "none" ? "" : (pin.length === 6 ? pin : portalRoles[idx].pin)
                     };
-                    if (authType !== "none" && pin.length === 6) activePins[editId] = pin;
+                    if (authType !== "none" && pin.length === 6) portalRoles[idx].pin = pin;
                 }
             } else {
                 if (portalRoles.some(r => r.id === rawId)) {
@@ -2415,12 +2215,11 @@
                 }
                 const newRole = {
                     id: rawId, name, subtitle, description, icon, accent, authType,
-                    pin: authType === "emp_pin" ? (pin || "789789") : pin,
+                    pin: pin,
                     status: "Active",
                     isCore: false
                 };
                 portalRoles.push(newRole);
-                if (pin.length === 6) activePins[rawId] = pin;
             }
 
             await persistPinsAndUsersLocally();
@@ -2504,7 +2303,7 @@
             }
             tbody.innerHTML = dmUsers.map((d, idx) => {
                 const badge = d.isDefaultPin
-                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Default PIN (789789)</span>`
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Temp PIN (Change Required)</span>`
                     : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Custom Personal PIN</span>`;
                 const nameDisp = d.name ? `<p class="font-semibold text-slate-800">${escapeHtml(d.name)}</p><p class="text-[11px] text-indigo-600 font-medium">${escapeHtml(d.district || "-")}</p>` : `<span class="text-slate-400 italic">Profile pending</span>`;
                 const contactDisp = (d.mobile || d.email) ? `<p class="font-mono text-slate-700">${escapeHtml(d.mobile || "-")}</p><p class="text-[11px] text-slate-500">${escapeHtml(d.email || "-")}</p>` : `<span class="text-slate-400 italic">-</span>`;
@@ -2516,7 +2315,7 @@
                         <td class="py-3 px-4">${badge}</td>
                         <td class="py-3 px-4 text-right">
                             <button onclick="resetDmPinToDefault(${idx})" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 transition-colors">
-                                Reset PIN to 789789
+                                Reset Temp PIN
                             </button>
                         </td>
                     </tr>
@@ -2527,24 +2326,31 @@
         async function resetDmPinToDefault(idx) {
             const d = dmUsers[idx];
             if (!d) return;
-            d.pin = "789789";
-            d.isDefaultPin = true;
-            await persistPinsAndUsersLocally();
-            renderDmUsersTable();
-            await postToCloud({ action: "updateDmPin", emp_id: d.emp_id, pin: "789789" });
-            showToast(`PIN reset to 789789 for ${d.emp_id}.`, "success");
+            const tempPin = (prompt(`Enter a new 6-digit temporary PIN for ${d.emp_id}:`) || "").replace(/[^0-9]/g, "");
+            if (tempPin.length !== 6) {
+                showToast("Cancelled — temporary PIN must be exactly 6 digits.", "warning");
+                return;
+            }
+            const res = await postToCloud({ action: "resetDmPin", emp_id: d.emp_id, pin: tempPin });
+            if (res.ok && res.data) {
+                applyServerState(res.data);
+                renderDmUsersTable();
+                showToast(`Temporary PIN updated for ${d.emp_id}. Share securely with the DM.`, "success");
+            } else {
+                showToast((res.data && res.data.message) || "Failed to reset PIN.", "error");
+            }
         }
 
         async function addNewDmUsers() {
             const rawIds = document.getElementById("new-dm-empids").value.trim();
-            const pin = document.getElementById("new-dm-pin").value.replace(/[^0-9]/g, "") || "789789";
+            const pin = document.getElementById("new-dm-pin").value.replace(/[^0-9]/g, "");
             const statusEl = document.getElementById("dm-add-status");
             const btn = document.getElementById("add-dm-btn");
 
             const empIds = rawIds.split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
             if (!empIds.length || pin.length !== 6) {
                 statusEl.className = "text-xs font-medium text-rose-600";
-                statusEl.innerText = "Enter at least one Employee ID and a valid 6-digit PIN.";
+                statusEl.innerText = "Enter at least one Employee ID and a valid 6-digit temporary PIN.";
                 statusEl.classList.remove("hidden");
                 return;
             }
@@ -2552,27 +2358,21 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Authorizing...</span>';
 
-            let addedCount = 0;
-            for (const emp_id of empIds) {
-                if (!dmUsers.some(d => String(d.emp_id).toUpperCase() === emp_id)) {
-                    const newDm = { emp_id, pin, isDefaultPin: pin === "789789", name: "", district: "", mobile: "", email: "" };
-                    dmUsers.push(newDm);
-                    await postToCloud({ action: "addDmUser", user: newDm });
-                    addedCount++;
-                }
-            }
-
-            await persistPinsAndUsersLocally();
-            renderDmUsersTable();
-
+            const res = await postToCloud({ action: "addDmUser", empIds, pin });
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-user-check"></i> <span>Authorize DM ID(s)</span>';
-            document.getElementById("new-dm-empids").value = "";
 
-            statusEl.className = "text-xs font-medium text-emerald-700";
-            statusEl.innerText = addedCount
-                ? `${addedCount} Employee ID(s) authorized & synced!`
-                : "Entered Employee ID(s) already exist.";
+            if (res.ok && res.data) {
+                applyServerState(res.data);
+                renderDmUsersTable();
+                document.getElementById("new-dm-empids").value = "";
+                document.getElementById("new-dm-pin").value = "";
+                statusEl.className = "text-xs font-medium text-emerald-700";
+                statusEl.innerText = "Employee ID(s) authorized & synced securely!";
+            } else {
+                statusEl.className = "text-xs font-medium text-rose-600";
+                statusEl.innerText = (res.data && res.data.message) || "Authorization failed.";
+            }
             statusEl.classList.remove("hidden");
         }
 
@@ -2636,10 +2436,6 @@
             const statusEl = document.getElementById("admin-status-msg");
             const saveBtn = document.getElementById("save-admin-btn");
 
-            const finalVle = newVle.length === 6 ? newVle : activePins.vle;
-            const finalDm = newDm.length === 6 ? newDm : activePins.dm;
-            const finalAdmin = newAdmin.length === 6 ? newAdmin : activePins.admin;
-
             if ((newVle && newVle.length !== 6) || (newDm && newDm.length !== 6) || (newAdmin && newAdmin.length !== 6)) {
                 statusEl.className = "text-xs font-medium px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200";
                 statusEl.innerHTML = '<i class="fas fa-exclamation-circle mr-1"></i> Any entered PIN must be 6 digits.';
@@ -2647,28 +2443,28 @@
                 return;
             }
 
-            activePins = { ...activePins, vle: finalVle, dm: finalDm, admin: finalAdmin };
-            const vleRole = getRoleById("vle"); if (vleRole) vleRole.pin = finalVle;
-            const dmRole = getRoleById("dm"); if (dmRole) dmRole.pin = finalDm;
-
             if (newUrl) {
                 syncApiUrl = newUrl;
                 localStorage.setItem("csc_sync_url", syncApiUrl);
             }
-            await persistPinsAndUsersLocally();
 
             saveBtn.disabled = true;
             saveBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Syncing...</span>';
-            const res = await postToCloud({ action: "setPins", vle: finalVle, dm: finalDm, admin: finalAdmin });
+            const res = await postToCloud({ action: "setPins", vle: newVle, dm: newDm, admin: newAdmin });
             saveBtn.disabled = false;
             saveBtn.innerHTML = '<i class="fas fa-save"></i> <span>Save & Sync Settings</span>';
 
-            statusEl.className = res.ok
-                ? "text-xs font-medium px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "text-xs font-medium px-3 py-2 rounded-lg bg-amber-50 text-amber-700 border border-amber-200";
-            statusEl.innerHTML = res.ok
-                ? '<i class="fas fa-check-circle mr-1"></i> Settings synced with Google Sheet!'
-                : '<i class="fas fa-info-circle mr-1"></i> Saved locally.';
+            if (res.ok && res.data) {
+                applyServerState(res.data);
+                document.getElementById("admin-vle-pin").value = "";
+                document.getElementById("admin-dm-pin").value = "";
+                document.getElementById("admin-master-pin").value = "";
+                statusEl.className = "text-xs font-medium px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200";
+                statusEl.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Settings hashed & synced securely on server!';
+            } else {
+                statusEl.className = "text-xs font-medium px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200";
+                statusEl.innerHTML = '<i class="fas fa-exclamation-circle mr-1"></i> ' + escapeHtml((res.data && res.data.message) || "Sync failed.");
+            }
             statusEl.classList.remove("hidden");
         }
 
@@ -2776,14 +2572,24 @@
         function switchRole() { lockPortal(); }
 
         function lockPortal() {
+            const oldToken = sessionToken;
+            if (oldToken && syncApiUrl) {
+                // Invalidate token server-side
+                postToCloud({ action: "logout", token: oldToken }, true);
+            }
             isAuthenticated = false;
+            sessionToken = "";
             clearTimeout(idleTimer);
+            sessionStorage.removeItem("csc_session_token");
             sessionStorage.removeItem("csc_active_role");
             sessionStorage.removeItem("csc_active_vh");
             sessionStorage.removeItem("csc_active_dm");
             selectedRole = null;
             activeVhUser = null;
             activeDmUser = null;
+            sheetModules = [];
+            vhUsers = [];
+            dmUsers = [];
             document.getElementById("dashboard-view").classList.add("hidden");
             document.getElementById("admin-page-view").classList.add("hidden");
             document.getElementById("app-viewer").classList.add("hidden");
