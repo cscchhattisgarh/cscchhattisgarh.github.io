@@ -69,7 +69,7 @@
                         Project Management System
                     </h1>
                     <p class="text-sm sm:text-base text-slate-600">
-                        (For Interal use of CSC DM and Vertical Head)
+                        (For Internal use of CSC DM and Vertical Head)
                   </p>
                 </div>
 
@@ -2646,18 +2646,30 @@
 
             let launchUrl = safeUrl;
             const roleObj = getRoleById(selectedRole);
-            if (roleObj && roleObj.authType === "emp_pin" && activeDmUser) {
-                const dmDist = String(activeDmUser.district || "").trim();
-                if (!dmDist) {
-                    showToast("Please update your DM Profile & District first before opening modules.", "warning");
-                    openChangePinModal();
-                    return;
-                }
+            const parsedLaunch = new URL(launchUrl);
+            const isInternalPortalApp = parsedLaunch.hostname === "cscchhattisgarh.github.io" || parsedLaunch.origin === window.location.origin;
+
+            if (isInternalPortalApp || (roleObj && roleObj.authType === "emp_pin" && activeDmUser)) {
                 const hashBase = launchUrl.split("#")[0];
                 const existingHash = launchUrl.includes("#") ? launchUrl.split("#")[1] : "";
                 const hashParams = new URLSearchParams(existingHash);
-                hashParams.set("dmDistrict", dmDist);
-                launchUrl = `${hashBase}#${hashParams.toString()}`;
+
+                if (roleObj && roleObj.authType === "emp_pin" && activeDmUser) {
+                    const dmDist = String(activeDmUser.district || "").trim();
+                    if (!dmDist) {
+                        showToast("Please update your DM Profile & District first before opening modules.", "warning");
+                        openChangePinModal();
+                        return;
+                    }
+                    hashParams.set("dmDistrict", dmDist);
+                }
+
+                if (isInternalPortalApp && sessionToken) {
+                    hashParams.set("portalToken", sessionToken);
+                }
+
+                const hashStr = hashParams.toString();
+                if (hashStr) launchUrl = `${hashBase}#${hashStr}`;
             }
 
             currentUrl = launchUrl;
