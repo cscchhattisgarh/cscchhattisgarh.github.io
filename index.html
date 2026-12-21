@@ -2312,13 +2312,44 @@
                         <td class="py-3 px-4 font-mono text-slate-500">••••••</td>
                         <td class="py-3 px-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(currentVert)}</span></td>
                         <td class="py-3 px-4 text-right">
-                            <select onchange="updateVhUserVertical(${idx}, this.value)" class="px-3 py-1.5 bg-white border border-slate-300 hover:border-teal-500 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
-                                ${optionsHtml}
-                            </select>
+                            <div class="inline-flex items-center gap-2">
+                                <select onchange="updateVhUserVertical(${idx}, this.value)" class="px-3 py-1.5 bg-white border border-slate-300 hover:border-teal-500 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
+                                    ${optionsHtml}
+                                </select>
+                                <button onclick="resetVhPin(${idx})" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 transition-colors whitespace-nowrap">
+                                    Reset PIN
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
             }).join("");
+        }
+
+        async function resetVhPin(idx) {
+            const u = vhUsers[idx];
+            if (!u) return;
+            const newPin = (prompt(`Enter a new 6-digit PIN for ${u.name || u.user_id} (${u.user_id}):`) || "").replace(/[^0-9]/g, "");
+            if (newPin.length !== 6) {
+                showToast("Cancelled — PIN must be exactly 6 digits.", "warning");
+                return;
+            }
+            const res = await postToCloud({
+                action: "addVhUser",
+                user: {
+                    user_id: u.user_id,
+                    pin: newPin,
+                    name: u.name || u.user_id,
+                    vertical: u.vertical || "ALL"
+                }
+            });
+            if (res.ok && res.data) {
+                applyServerState(res.data);
+                renderVhUsersTable();
+                showToast(`PIN reset successfully for ${u.user_id}.`, "success");
+            } else {
+                showToast((res.data && res.data.message) || "Failed to reset PIN.", "error");
+            }
         }
 
         function renderDmUsersTable() {
