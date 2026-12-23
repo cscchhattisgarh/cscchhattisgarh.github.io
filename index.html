@@ -171,39 +171,6 @@
                             <select id="cp-dm-district"
                                     class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
                                 <option value="">Select District</option>
-                                <option value="Balod">Balod</option>
-                                <option value="Baloda Bazar-Bhatapara">Baloda Bazar-Bhatapara</option>
-                                <option value="Balrampur-Ramanujganj">Balrampur-Ramanujganj</option>
-                                <option value="Bastar">Bastar</option>
-                                <option value="Bemetara">Bemetara</option>
-                                <option value="Bijapur">Bijapur</option>
-                                <option value="Bilaspur">Bilaspur</option>
-                                <option value="Dantewada">Dantewada</option>
-                                <option value="Dhamtari">Dhamtari</option>
-                                <option value="Durg">Durg</option>
-                                <option value="Gariaband">Gariaband</option>
-                                <option value="Gaurela-Pendra-Marwahi">Gaurela-Pendra-Marwahi</option>
-                                <option value="Janjgir-Champa">Janjgir-Champa</option>
-                                <option value="Jashpur">Jashpur</option>
-                                <option value="Kabirdham">Kabirdham</option>
-                                <option value="Kanker">Kanker</option>
-                                <option value="Khairagarh-Chhuikhadan-Gandai">Khairagarh-Chhuikhadan-Gandai</option>
-                                <option value="Kondagaon">Kondagaon</option>
-                                <option value="Korba">Korba</option>
-                                <option value="Koriya">Koriya</option>
-                                <option value="Mahasamund">Mahasamund</option>
-                                <option value="Manendragarh-Chirmiri-Bharatpur">Manendragarh-Chirmiri-Bharatpur</option>
-                                <option value="Mohla-Manpur-Ambagarh Chowki">Mohla-Manpur-Ambagarh Chowki</option>
-                                <option value="Mungeli">Mungeli</option>
-                                <option value="Narayanpur">Narayanpur</option>
-                                <option value="Raigarh">Raigarh</option>
-                                <option value="Raipur">Raipur</option>
-                                <option value="Rajnandgaon">Rajnandgaon</option>
-                                <option value="Sakti">Sakti</option>
-                                <option value="Sarangarh-Bilaigarh">Sarangarh-Bilaigarh</option>
-                                <option value="Sukma">Sukma</option>
-                                <option value="Surajpur">Surajpur</option>
-                                <option value="Surguja">Surguja</option>
                             </select>
                         </div>
                     </div>
@@ -1252,6 +1219,36 @@
             if (Array.isArray(data.dmUsers)) {
                 dmUsers = data.dmUsers;
             }
+            if (Array.isArray(data.districts) && data.districts.length) {
+                populateDmDistrictDropdown(data.districts);
+            }
+        }
+
+        function populateDmDistrictDropdown(districts) {
+            const sel = document.getElementById("cp-dm-district");
+            if (!sel || !Array.isArray(districts)) return;
+            const prev = sel.value;
+            sel.innerHTML = '<option value="">Select District</option>' +
+                districts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+            if (prev) setSelectValueIgnoreCase(sel, prev);
+        }
+
+        function setSelectValueIgnoreCase(sel, targetVal) {
+            if (!sel) return;
+            const key = String(targetVal || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+            if (!key) { sel.value = ""; return; }
+            const opt = Array.from(sel.options).find(o =>
+                o.value && o.value.toUpperCase().replace(/[^A-Z0-9]/g, "") === key
+            );
+            if (opt) {
+                sel.value = opt.value;
+            } else {
+                const fallbackOpt = document.createElement("option");
+                fallbackOpt.value = targetVal;
+                fallbackOpt.textContent = targetVal;
+                sel.appendChild(fallbackOpt);
+                sel.value = targetVal;
+            }
         }
 
         async function refreshCloudData(showAlert = false) {
@@ -1292,6 +1289,9 @@
 
                 if (data && data.status === "ok" && Array.isArray(data.roles) && data.roles.length) {
                     portalRoles = data.roles;
+                    if (Array.isArray(data.districts) && data.districts.length) {
+                        populateDmDistrictDropdown(data.districts);
+                    }
                     rolesLoadedFromCloud = true;
                     badge.className = "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full";
                     badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Secured & Synced';
@@ -1663,7 +1663,7 @@
                 badge.innerText = `Employee ID: ${activeDmUser.emp_id}`;
                 dmFields.classList.remove("hidden");
                 document.getElementById("cp-dm-name").value = activeDmUser.name || "";
-                document.getElementById("cp-dm-district").value = activeDmUser.district || "";
+                setSelectValueIgnoreCase(document.getElementById("cp-dm-district"), activeDmUser.district || "");
                 document.getElementById("cp-dm-mobile").value = activeDmUser.mobile || "";
                 document.getElementById("cp-dm-email").value = activeDmUser.email || "";
                 pinHint.classList.toggle("hidden", Boolean(activeDmUser.isDefaultPin));
